@@ -12,9 +12,7 @@ import pytest
 import cadbuildr.foundation as foundation
 import cadbuildr.foundation.dag_utils as dag_utils
 
-MANIFEST = (
-    Path(__file__).resolve().parents[1] / "github-io" / "src" / "examples.json"
-)
+MANIFEST = Path(__file__).resolve().parents[1] / "github-io" / "src" / "examples.json"
 EXAMPLES = json.loads(MANIFEST.read_text())["examples"]
 
 
@@ -47,7 +45,7 @@ def test_manifest_covers_every_exported_joint():
     joint_fns = [
         name
         for name in wood.__all__
-        if getattr(wood, name).__module__.endswith(".joints")
+        if getattr(getattr(wood, name), "__module__", "").endswith(".joints")
     ]
     corpus = " ".join(e["python"] for e in EXAMPLES)
     missing = [name for name in joint_fns if name not in corpus]

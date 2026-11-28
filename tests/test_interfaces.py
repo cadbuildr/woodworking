@@ -80,7 +80,7 @@ def test_box_four_corners_closes():
 
 def test_box_wrong_length_raises_closure_error():
     boards, j = _make_box(l_da=210.0)  # 10mm too long: the loop cannot close
-    with pytest.raises(ClosureError, match="position off by 10"):
+    with pytest.raises(ClosureError, match="off by 10.000 mm"):
         j.build(ground=boards[0])
 
 
@@ -125,12 +125,8 @@ def _table_corner(height_x=650.0, height_y=650.0, spec=None):
     rail_x = Beam(45, 45, 300)
     rail_y = Beam(45, 45, 300)
     j = Joinery()
-    j.mortise_and_tenon(
-        rail_x.end("b"), leg.face("px").at(height_x, from_="a"), spec
-    )
-    j.mortise_and_tenon(
-        rail_y.end("b"), leg.face("py").at(height_y, from_="a"), spec
-    )
+    j.mortise_and_tenon(rail_x.end("b"), leg.face("px").at(height_x, from_="a"), spec)
+    j.mortise_and_tenon(rail_y.end("b"), leg.face("py").at(height_y, from_="a"), spec)
     return leg, j
 
 
@@ -217,7 +213,9 @@ def test_mt_clocking_rotates_rail():
         site = leg.face("px").at(650, from_="a")
         if clock:
             site = site.clocked(clock)
-        j.mortise_and_tenon(rail.end("b"), site, TenonSpec(width=16, thickness=16, length=20))
+        j.mortise_and_tenon(
+            rail.end("b"), site, TenonSpec(width=16, thickness=16, length=20)
+        )
         return j.build(ground=leg), rail
 
     asm0, rail0 = build(0)
@@ -282,3 +280,30 @@ def test_miter_frame_wrong_length_raises():
         )
     with pytest.raises(ClosureError):
         j.build(ground=beams[0])
+
+
+# --------------------------------------------------------------------------- #
+# Foundation connections: Joinery.build emits one Connection per interface.
+# --------------------------------------------------------------------------- #
+
+
+def test_build_emits_one_connection_per_interface():
+    (a, b, c, d), j = _make_box()
+    assembly = j.build(ground=a)
+    # Foundation records every add_connection (placing AND loop-closing), so
+    # the interference check treats each finger corner as an intended contact.
+    assert assembly.check_interference() == []
+    applied = getattr(assembly, "_applied_connections")
+    assert [conn.name.value for conn in applied] == [i.label for i in j.interfaces]
+    # Each connection carries its cuts on both beams.
+    assert all(len(conn.modifiers) == 2 for conn in applied)
+
+
+def test_closure_error_is_foundation_loop_closure_error():
+    from cadbuildr.foundation import LoopClosureError
+
+    boards, j = _make_box(l_da=210.0)
+    with pytest.raises(
+        LoopClosureError, match=r"box_corner\(.*\).*check the beam lengths"
+    ):
+        j.build(ground=boards[0])
