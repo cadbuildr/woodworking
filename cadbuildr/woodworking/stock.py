@@ -57,10 +57,13 @@ LUMBER_SIZES: dict[str, dict[str, float]] = {
 SHEET_THICKNESS: dict[str, float] = {
     "3 mm": 3.0,
     "6 mm": 6.0,
+    "8 mm": 8.0,
     "9 mm": 9.0,
     "12 mm": 12.0,
     "15 mm": 15.0,
+    "16 mm": 16.0,
     "18 mm": 18.0,
+    "19 mm": 19.0,
     "25 mm": 25.0,
     '1/4" ply': 5.2,
     '1/2" ply': 11.9,
@@ -73,7 +76,12 @@ SHEET_MATERIALS: dict[str, str] = {
     "mdf": "#a8865e",
     "particleboard": "#c2a477",
     "osb": "#c9a25f",
+    "melamine": "#ecebe6",
 }
+
+# Sheet materials with a visible grain: their pieces keep the panel length
+# (+Z) along the sheet's long side when nested (veneered ply, OSB strands).
+GRAIN_MATERIALS = frozenset({"plywood", "birch plywood", "osb"})
 
 # Full sheet sizes (width x length, mm) for stock optimisation.
 SHEET_SIZES: dict[str, tuple[float, float]] = {
@@ -158,7 +166,7 @@ class Panel(Board):
         length: Num(min=20, max=2800, step=1) = 800.0,
         thickness: OneOf[SHEET_THICKNESS] = "18 mm",
         material: Literal[
-            "plywood", "birch plywood", "mdf", "particleboard", "osb"
+            "plywood", "birch plywood", "mdf", "particleboard", "osb", "melamine"
         ] = "plywood",
         edge_banding: EdgeBanding = "none",
     ):
@@ -192,6 +200,12 @@ class Panel(Board):
         self.nominal_thickness = thickness
         self.material = material
         self.banded_edges: tuple[str, ...] = banded[edge_banding]
+
+    @property
+    def grain(self) -> bool:
+        """True when the face has a grain that must run along the panel
+        length (+Z); MDF, particleboard and plain melamine may rotate."""
+        return self.material in GRAIN_MATERIALS
 
     def edge_banding_length(self) -> float:
         """Total banding length (mm) for the banded edges of this panel."""

@@ -251,6 +251,70 @@ def pocket_screw_length(thickness: float) -> float:
     )
 
 
+def pocket_hole_ops(
+    end_board: Beam,
+    end: str = "b",
+    pocket_face: str = "ny",
+    n_screws: int = 2,
+    angle_deg: float = 15.0,
+):
+    """The stepped pocket holes a pocket-hole jig drills in ``end_board``.
+
+    Returns ``(end_anchor, operations, exits, stop, exits_fn)``: the holes
+    (a 9.5 mm pocket stopping short of the end, a 4 mm pilot exiting the
+    end grain at mid-thickness), one exit anchor per screw (+Z along the
+    screw, out of the end grain), the wood left under the pocket floor
+    along the axis, and ``exits_fn(frame, tag)`` that lays the same exits
+    out on another frame (the mating face). Shared by :func:`pocket_screw`
+    and the ``Butt`` joinery interface (``fastener="pocket"``).
+    """
+    t = float(end_board.height)
+    angle = math.radians(angle_deg)
+    # Along the screw axis: from the pocket face to the exit at mid-thickness
+    # on the end grain, and the wood left between the pocket floor and the end.
+    run = (t / 2.0) / math.sin(angle)
+    stop = min(0.45 * run, 12.0)
+    outside = 12.0  # the drill starts above the face: full oblong pocket
+
+    end_anchor = end_board.anchor(f"end_{end}")
+    # Pockets on -Y (ny) drill toward +Y as they run to the end. In end-anchor
+    # coordinates end_a's Y is the beam's -Y (z_down), hence the y_sign.
+    y_sign = 1.0 if end == "b" else -1.0
+    side = 1.0 if pocket_face == "ny" else -1.0
+    tilt = -side * y_sign * angle
+
+    width = float(end_board.width)
+    pitch = width / n_screws
+    xs = [-width / 2.0 + (i + 0.5) * pitch for i in range(n_screws)]
+
+    def _exits(frame: Any, tag: str) -> list[Any]:
+        # +Z of each exit anchor = the screw direction, out of the end grain.
+        return [
+            frame.offset([x, 0.0, 0.0], name=f"{tag}{i}").rotated(
+                tilt, axis=[1.0, 0.0, 0.0], name=f"{tag}{i}_tilt"
+            )
+            for i, x in enumerate(xs)
+        ]
+
+    exits = _exits(end_anchor, "pocket_exit")
+    pocket_ops = []
+    for e in exits:
+        pocket_ops.append(
+            Hole(anchor=e, radius=POCKET_PILOT_DIAMETER / 2.0, depth=run + 1.0)
+        )
+        mouth = e.offset([0.0, 0.0, -(run + outside)], name="pocket_mouth").flipped(
+            name="pocket_mouth_in"
+        )
+        pocket_ops.append(
+            Hole(
+                anchor=mouth,
+                radius=POCKET_BORE_DIAMETER / 2.0,
+                depth=outside + run - stop,
+            )
+        )
+    return end_anchor, pocket_ops, exits, stop, _exits
+
+
 @operation(category="Fastening/Pocket holes", name="Pocket-hole screws")
 def pocket_screw(
     assembly: Assembly,
@@ -304,50 +368,11 @@ def pocket_screw(
             f"pocket_screw: {t:g} mm stock is too thin for a pocket hole "
             "(12 mm minimum) — glue and pin it, or use a biscuit"
         )
-    angle = math.radians(angle_deg)
-    # Along the screw axis: from the pocket face to the exit at mid-thickness
-    # on the end grain, and the wood left between the pocket floor and the end.
-    run = (t / 2.0) / math.sin(angle)
-    stop = min(0.45 * run, 12.0)
-    outside = 12.0  # the drill starts above the face: full oblong pocket
-
-    end_anchor = end_board.anchor(f"end_{end}")
+    end_anchor, pocket_ops, exits, stop, _exits = pocket_hole_ops(
+        end_board, end, pocket_face, n_screws, angle_deg
+    )
     seat = face_board.anchor(f"face_{face}").offset([at, 0.0, 0.0], name="pocket")
-    # Pockets on -Y (ny) drill toward +Y as they run to the end. In end-anchor
-    # coordinates end_a's Y is the beam's -Y (z_down), hence the y_sign.
-    y_sign = 1.0 if end == "b" else -1.0
-    side = 1.0 if pocket_face == "ny" else -1.0
-    tilt = -side * y_sign * angle
-
-    width = float(end_board.width)
-    pitch = width / n_screws
-    xs = [-width / 2.0 + (i + 0.5) * pitch for i in range(n_screws)]
-
-    def _exits(frame: Any, tag: str) -> list[Any]:
-        # +Z of each exit anchor = the screw direction, out of the end grain.
-        return [
-            frame.offset([x, 0.0, 0.0], name=f"{tag}{i}").rotated(
-                tilt, axis=[1.0, 0.0, 0.0], name=f"{tag}{i}_tilt"
-            )
-            for i, x in enumerate(xs)
-        ]
-
-    exits = _exits(end_anchor, "pocket_exit")
-    pocket_ops = []
-    for e in exits:
-        pocket_ops.append(
-            Hole(anchor=e, radius=POCKET_PILOT_DIAMETER / 2.0, depth=run + 1.0)
-        )
-        mouth = e.offset([0.0, 0.0, -(run + outside)], name="pocket_mouth").flipped(
-            name="pocket_mouth_in"
-        )
-        pocket_ops.append(
-            Hole(
-                anchor=mouth,
-                radius=POCKET_BORE_DIAMETER / 2.0,
-                depth=outside + run - stop,
-            )
-        )
+    xs = exits
 
     screws = [screw_factory() for _ in xs] if screw_factory is not None else []
     modifiers = [PartModifier(anchor=end_anchor, operations=pocket_ops)]

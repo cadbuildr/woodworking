@@ -45,8 +45,9 @@ from cadbuildr.foundation import (
 )
 
 from .cuts import CUT_MARGIN, offset_pocket_cut, pocket_cut, shoulder_cuts
+from .standards import CONFIRMAT, MINIFIX
 from .sites import EndSite, FaceSite
-from .specs import DadoSpec, FingerSpec, MiterSpec, TenonSpec
+from .specs import ButtSpec, DadoSpec, DovetailSpec, FingerSpec, MiterSpec, TenonSpec
 
 
 class JoineryError(ValueError):
@@ -274,7 +275,9 @@ class Dado(Interface):
         # joined by shelves stand the same way up.
         floor = (
             self._slot_anchor()
-            .offset([0.0, 0.0, -self.resolved.depth], name="dado_floor")
+            .offset(
+                [0.0, self.resolved.across, -self.resolved.depth], name="dado_floor"
+            )
             .rotated(self.shelf.y_sign * math.pi / 2.0, name="dado_cross")
         )
         return (floor, self.shelf.anchor())
@@ -475,6 +478,365 @@ class MiterCorner(_CornerInterface):
         return self._mates
 
 
+class DovetailCorner(BoxCorner):
+    """Through-dovetail corner between two board ends: flared tails on one
+    board, pins on the other, both visible on the outside faces.
+
+    Same fold and mate as :class:`BoxCorner` (the end zones interleave);
+    the cuts differ. On the tail board the sockets between the tails are
+    trapezoids in its face plane, cut through its thickness; on the pin
+    board the tail sockets are trapezoids in its end plane — as wide as
+    the tail tips at its OUTSIDE face, as the tail roots at its inside
+    face — cut one tail-board thickness deep. ``spec.tails`` picks the
+    tail board (drawer boxes: the sides).
+    """
+
+    def __init__(
+        self, site_a: EndSite, site_b: EndSite, spec: Optional[DovetailSpec] = None
+    ):
+        super().__init__(site_a, site_b, FingerSpec(count=2))
+        self.spec = spec or DovetailSpec()  # type: ignore[assignment]
+        self.label = f"dovetail({site_a.label}, {site_b.label})"
+        w = float(site_a.beam.width)
+        pitch = w / self.spec.count
+        tail_site, pin_site = self.tail_pin_sites()
+        rise = float(pin_site.beam.height)  # tail length = pin board thickness
+        pin = self.spec.pin_ratio * pitch
+        self.root = pitch - pin  # tail width at its root (pin board inside)
+        self.tip = self.root + 2.0 * self.spec.slope * rise
+        if self.tip >= pitch - 1.0:
+            raise JoineryError(
+                f"{self.label}: {self.spec.count} tails flare to {self.tip:.1f} mm "
+                f"in a {pitch:.1f} mm pitch — use fewer tails, a smaller slope "
+                "or a larger pin_ratio"
+            )
+        self.centers = [-w / 2.0 + (i + 0.5) * pitch for i in range(self.spec.count)]
+
+    def tail_pin_sites(self) -> tuple[EndSite, EndSite]:
+        if self.spec.tails == "a":
+            return self.site_a, self.site_b
+        return self.site_b, self.site_a
+
+    def half_width(self, y: float) -> float:
+        """Tail half-width at ``y`` mm outward of the tail board's end face
+        (``y = -rise`` is the root, ``0`` the tip)."""
+        _, pin_site = self.tail_pin_sites()
+        rise = float(pin_site.beam.height)
+        return self.root / 2.0 + (y + rise) * self.spec.slope
+
+    def _tail_cuts(self, site: EndSite, rise: float) -> list[Any]:
+        from cadbuildr.foundation import Extrusion, Sketch, anchor_plane
+
+        beam = site.beam
+        w = float(beam.width)
+        fit = self.spec.fit
+        # The end anchor turned +90° about X: its XY plane holds the board
+        # width (x) and the outward axis (y); the cut runs through the
+        # thickness (z), symmetric about mid-thickness.
+        plane = site.anchor().rotated(
+            math.pi / 2.0, axis=[1.0, 0.0, 0.0], name="dt_face"
+        )
+        y0, y1 = -rise, CUT_MARGIN
+        edges = (
+            [-w / 2.0 - CUT_MARGIN]
+            + [c for x in self.centers for c in (x, x)]
+            + [w / 2.0 + CUT_MARGIN]
+        )
+        cuts = []
+        half_t = beam.height / 2.0 + CUT_MARGIN
+        n = len(self.centers)
+        for i in range(n + 1):
+            lo, hi = edges[2 * i], edges[2 * i + 1]
+
+            def x_lo(y: float) -> float:
+                return lo if i == 0 else lo + self.half_width(y) + fit
+
+            def x_hi(y: float) -> float:
+                return hi if i == n else hi - self.half_width(y) - fit
+
+            pts = [(x_lo(y0), y0), (x_hi(y0), y0), (x_hi(y1), y1), (x_lo(y1), y1)]
+            sketch = Sketch(anchor_plane(plane))
+            pencil = sketch.pencil
+            pencil.move_to(*pts[0])
+            for x, y in pts[1:]:
+                pencil.line_to(x, y)
+            cuts.append(Extrusion(pencil.close(), half_t, -half_t, cut=True))
+        return cuts
+
+    def _pin_cuts(self, site: EndSite, depth: float) -> list[Any]:
+        from .joints import _polygon_cut
+
+        beam = site.beam
+        h = float(beam.height)
+        fit = self.spec.fit
+        s_in = self.s_b if site is self.site_b else self.s_a
+        y_out = -s_in * (h / 2.0 + CUT_MARGIN)
+        y_in = s_in * (h / 2.0 + CUT_MARGIN)
+        # Extrapolate the flare past both faces by the margin.
+        half_out = self.tip / 2.0 + fit + self.spec.slope * CUT_MARGIN
+        half_in = self.root / 2.0 + fit - self.spec.slope * CUT_MARGIN
+        cuts = []
+        for c in self.centers:  # symmetric layout: the X mirror maps it onto itself
+            pts = [
+                (c - half_out, y_out),
+                (c + half_out, y_out),
+                (c + half_in, y_in),
+                (c - half_in, y_in),
+            ]
+            cuts.append(_polygon_cut(site.anchor(), pts, depth + fit))
+        return cuts
+
+    def modifiers(self) -> list[PartModifier]:
+        tail_site, pin_site = self.tail_pin_sites()
+        tails = self._tail_cuts(tail_site, float(pin_site.beam.height))
+        pins = self._pin_cuts(pin_site, float(tail_site.beam.height))
+        return [
+            PartModifier(anchor=tail_site.anchor(), operations=tails),
+            PartModifier(anchor=pin_site.anchor(), operations=pins),
+        ]
+
+
+class Butt(Interface):
+    """``end`` (an end site) butted flat against ``face`` (a pinned face
+    site), held by a knock-down fastener — the carcass joint of the 32 mm
+    system (bottoms, tops, fixed shelves, stretchers, toe kicks, face-frame
+    rails).
+
+    No wood is cut for the joint itself; ``spec.fastener`` drills what the
+    fastener needs:
+
+    - ``confirmat``: Ø 7 through holes with a 90° countersink from the
+      OUTSIDE of the face board, Ø 5 pilots into the end board's edge
+      (length 50 − face thickness + 2) [HAF-CONF];
+    - ``minifix``: Ø 15 × 12.5 housing in the end board's inside face at
+      B = 24 mm from its end, an Ø 8 cross bore from the end to the
+      housing, and the Ø 5 bolt hole in the face board [HAF-MF15];
+    - ``pocket``: stepped pocket holes in the end board's
+      ``spec.pocket_face`` (face frames).
+
+    :meth:`fastener_seats` returns the hole-entry anchors so a project can
+    place the hardware parts after ``Joinery.build``.
+    """
+
+    def __init__(self, end: EndSite, face: FaceSite, spec: Optional[ButtSpec] = None):
+        if end.beam is face.beam:
+            raise JoineryError("A butt joint cannot join a board to itself")
+        self.end = end
+        self.face = face
+        self.spec = spec or ButtSpec()
+        self.label = f"butt({end.label} -> {face.label})"
+        beam = end.beam
+        self.theta = end.y_sign * math.pi / 2.0 if self.spec.cross else 0.0
+        span = (
+            (face.beam.height if face.which in ("px", "nx") else face.beam.width)
+            if self.spec.cross
+            else float(face.beam.length)
+        )
+        # Footprint of the end board on the face, in face-anchor coordinates.
+        self.us = self._fastener_us()
+        if (
+            self.spec.cross
+            and abs(self.spec.across) + beam.width / 2.0 > span / 2.0 + 1e-6
+        ):
+            raise JoineryError(
+                f"{self.label}: a {beam.width:g} mm board shifted {self.spec.across:g} "
+                f"mm overhangs the {span:g} mm face"
+            )
+        f = self.spec.fastener
+        t_face = float(face.thickness)
+        if f == "confirmat" and CONFIRMAT["length"] - t_face < 20.0:
+            raise JoineryError(
+                f"{self.label}: a 7x50 confirmat through {t_face:g} mm leaves "
+                "under 20 mm of thread in the edge"
+            )
+        if f == "minifix" and float(beam.height) < MINIFIX["min_panel"]:
+            raise JoineryError(
+                f"{self.label}: Minifix 15 needs panels from "
+                f"{MINIFIX['min_panel']:g} mm (got {beam.height:g})"
+            )
+        if f == "pocket" and float(beam.height) < 12.0:
+            raise JoineryError(f"{self.label}: pocket holes need 12 mm stock")
+
+    # -- geometry helpers --------------------------------------------------
+    def _fastener_us(self) -> list[float]:
+        """Fastener positions across the end board (end-anchor X, mm)."""
+        if self.spec.fastener in ("none",):
+            return []
+        w = float(self.end.beam.width)
+        e = min(self.spec.edge_distance, w / 4.0)
+        run = w - 2.0 * e
+        n = self.spec.count or max(2, math.ceil(run / self.spec.max_spacing) + 1)
+        if n == 1:
+            return [0.0]
+        return [-run / 2.0 + i * run / (n - 1) for i in range(n)]
+
+    def face_point(self, u: float) -> tuple[float, float]:
+        """Face-anchor (x, y) of the point ``u`` mm across the end board."""
+        return (
+            u * math.cos(self.theta),
+            self.spec.across + u * math.sin(self.theta),
+        )
+
+    @property
+    def parts(self) -> tuple[Any, Any]:
+        return (self.face.beam, self.end.beam)
+
+    def consumed_ends(self) -> list[EndSite]:
+        return [self.end]
+
+    def occupancies(self) -> list[tuple[Any, OBB]]:
+        # The end board's footprint, 1 mm into the face board: two boards
+        # butted on the same spot collide, boards on opposite faces don't.
+        face = self.face
+        beam = self.end.beam
+        normal = face.normal
+        rot = _rot_about(normal, face.clock_rad)
+        x_ax = rot @ np.array([0.0, 0.0, 1.0])
+        y_ax = np.cross(normal, x_ax)
+        w, t = float(beam.width), float(beam.height)
+        hx, hy = (t / 2.0, w / 2.0) if self.spec.cross else (w / 2.0, t / 2.0)
+        centre = face.center_local() - normal * 0.5 + y_ax * self.spec.across
+        pad = OBB(
+            center=centre,
+            axes=np.column_stack([x_ax, y_ax, normal]),
+            half=np.array([hx, hy, 0.5]),
+        )
+        return [(face.beam, pad)]
+
+    def _seat(self) -> Any:
+        if not hasattr(self, "_seat_cache"):
+            seat = self.face.anchor()
+            if self.spec.across:
+                seat = seat.offset([0.0, self.spec.across, 0.0], name="butt_across")
+            if self.theta:
+                seat = seat.rotated(self.theta, name="butt_cross")
+            self._seat_cache = seat
+        return self._seat_cache
+
+    def mate_anchors(self) -> tuple[Any, Any]:
+        return (self._seat(), self.end.anchor())
+
+    def fastener_seats(self) -> list[Any]:
+        """Entry anchors of the fasteners (+Z out of the entry surface):
+        confirmat heads on the face board's outside, Minifix housings on the
+        end board's inside face, pocket mouths."""
+        if hasattr(self, "_seats_cache"):
+            return self._seats_cache
+        f = self.spec.fastener
+        seats: list[Any] = []
+        t_face = float(self.face.thickness)
+        if f == "confirmat":
+            base = self.face.anchor()
+            for i, u in enumerate(self.us):
+                x, y = self.face_point(u)
+                seats.append(
+                    base.offset([x, y, -t_face], name=f"cf_out{i}").flipped(
+                        name=f"cf_head{i}"
+                    )
+                )
+        elif f == "minifix":
+            beam = self.end.beam
+            z_along = (
+                MINIFIX["distance_b"]
+                if self.end.which == "a"
+                else float(beam.length) - MINIFIX["distance_b"]
+            )
+            face_name = self._minifix_face()
+            base = beam.anchor(f"face_{face_name}")
+            sign = 1.0 if face_name == "py" else -1.0
+            for i, u in enumerate(self.us):
+                seats.append(
+                    base.offset([z_along, sign * u, 0.0], name=f"mf_housing{i}")
+                )
+        self._seats_cache = seats
+        return seats
+
+    def _minifix_face(self) -> str:
+        # The housing goes in the end board's face pointing away from the
+        # face board's end_b (e.g. the top face of a bottom panel).
+        return self.spec.pocket_face if self.spec.pocket_face else "py"
+
+    def modifiers(self) -> list[PartModifier]:
+        from cadbuildr.foundation import CounterSinkHole, Hole
+
+        f = self.spec.fastener
+        if f == "none":
+            return []
+        end_anchor = self.end.anchor()
+        face_anchor = self.face.anchor()
+        t_face = float(self.face.thickness)
+        mods: list[PartModifier] = []
+        if f == "confirmat":
+            c = CONFIRMAT
+            face_ops = [
+                CounterSinkHole(
+                    anchor=s,
+                    radius=c["clearance"] / 2.0,
+                    depth=t_face + CUT_MARGIN,
+                    csink_radius=c["head"] / 2.0,
+                    csink_angle_deg=90.0,
+                )
+                for s in self.fastener_seats()
+            ]
+            pilot_depth = c["length"] - t_face + 2.0
+            end_ops = [
+                Hole(
+                    anchor=end_anchor.offset([u, 0.0, 0.0], name=f"cf_pilot{i}"),
+                    radius=c["pilot"] / 2.0,
+                    depth=pilot_depth,
+                )
+                for i, u in enumerate(self.us)
+            ]
+            mods = [
+                PartModifier(anchor=face_anchor, operations=face_ops),
+                PartModifier(anchor=end_anchor, operations=end_ops),
+            ]
+        elif f == "minifix":
+            m = MINIFIX
+            housings = [
+                Hole(
+                    anchor=s,
+                    radius=m["housing_diameter"] / 2.0,
+                    depth=m["housing_depth"],
+                )
+                for s in self.fastener_seats()
+            ]
+            cross = [
+                Hole(
+                    anchor=end_anchor.offset([u, 0.0, 0.0], name=f"mf_cross{i}"),
+                    radius=m["bolt_hole"] / 2.0,
+                    depth=m["distance_b"] + m["housing_diameter"] / 4.0,
+                )
+                for i, u in enumerate(self.us)
+            ]
+            bolts = []
+            for i, u in enumerate(self.us):
+                x, y = self.face_point(u)
+                bolts.append(
+                    Hole(
+                        anchor=face_anchor.offset([x, y, 0.0], name=f"mf_bolt{i}"),
+                        radius=m["bolt_screw_hole"] / 2.0,
+                        depth=m["bolt_screw_depth"],
+                    )
+                )
+            mods = [
+                PartModifier(anchor=end_anchor, operations=housings + cross),
+                PartModifier(anchor=face_anchor, operations=bolts),
+            ]
+        elif f == "pocket":
+            from .fastened import pocket_hole_ops
+
+            anchor, ops, _, _, _ = pocket_hole_ops(
+                self.end.beam,
+                self.end.which,
+                self.spec.pocket_face,
+                self.spec.count or 2,
+                15.0,
+            )
+            mods = [PartModifier(anchor=anchor, operations=ops)]
+        return mods
+
+
 # --------------------------------------------------------------------------- #
 # Builder
 # --------------------------------------------------------------------------- #
@@ -516,6 +878,16 @@ class Joinery:
     ) -> Dado:
         return self.add(Dado(shelf, wall, spec))  # type: ignore[return-value]
 
+    def dovetail(
+        self, site_a: EndSite, site_b: EndSite, spec: Optional[DovetailSpec] = None
+    ) -> DovetailCorner:
+        return self.add(DovetailCorner(site_a, site_b, spec))  # type: ignore[return-value]
+
+    def butt(
+        self, end: EndSite, face: FaceSite, spec: Optional[ButtSpec] = None
+    ) -> Butt:
+        return self.add(Butt(end, face, spec))  # type: ignore[return-value]
+
     # build ----------------------------------------------------------------
     def build(
         self,
@@ -544,7 +916,15 @@ class Joinery:
                     )
 
         assembly = assembly or Assembly()
-        assembly.add_component(ground)
+        # ``ground`` (foundation >= 0.3) records the grounded part so
+        # ``assembly.check()`` does not report it as placed by coordinates.
+        if hasattr(assembly, "ground"):
+            try:
+                assembly.ground(ground)
+            except (TypeError, AttributeError):
+                assembly.add_component(ground)
+        else:
+            assembly.add_component(ground)
         placed = {id(ground)}
         pending = list(self.interfaces)
         # Each connection needs a placed parent: take the interfaces in an
