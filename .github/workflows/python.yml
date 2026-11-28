@@ -1,0 +1,37 @@
+name: pytest
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Set up Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+      - name: Install dependencies
+        run: |
+          uv venv --python ${{ matrix.python-version }}
+          # TEMPORARY: foundation 0.3.0 (and stdlib 0.5, a dev dependency) are
+          # not on PyPI yet. Install them from their default branches until
+          # they are released, then drop these two lines and let the pins in
+          # pyproject.toml resolve from PyPI. (stdlib still pins foundation
+          # <0.3, hence --no-deps.)
+          uv pip install "cadbuildr-foundation @ git+https://github.com/cadbuildr/foundation@master"
+          uv pip install --no-deps "cadbuildr-stdlib @ git+https://github.com/cadbuildr/stdlib"
+          uv pip install --no-deps -e .
+          uv pip install "pytest>=8.0.0,<9.0.0"
+      - name: Test with pytest
+        run: uv run --no-sync pytest tests -q
