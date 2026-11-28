@@ -53,7 +53,9 @@ class TenonSpec:
             shoulder = min(beam.width, beam.height) / 4.0
         width = self.width if self.width is not None else beam.width - 2.0 * shoulder
         thickness = (
-            self.thickness if self.thickness is not None else beam.height - 2.0 * shoulder
+            self.thickness
+            if self.thickness is not None
+            else beam.height - 2.0 * shoulder
         )
         if width <= 0 or thickness <= 0:
             raise ValueError(
@@ -115,3 +117,56 @@ class MiterSpec:
     """Mitered corner parameters (45° across the beam thickness)."""
 
     fit: float = 0.0
+
+
+@dataclass(frozen=True)
+class ResolvedDado:
+    """A fully-dimensioned dado: what actually gets cut."""
+
+    width: float  # slot width along the wall (shelf thickness + fit)
+    depth: float  # into the wall
+    span: float  # across the wall face (through dado: the whole face)
+    fit: float
+
+
+@dataclass(frozen=True)
+class DadoSpec:
+    """Dado (housing) dimensions: a slot across a wall's face that houses
+    a shelf's whole end.
+
+    - ``depth`` default: a third of the wall thickness (the classic rule —
+      deep enough to carry the shelf, shallow enough to keep the side
+      strong). Must stay below the wall thickness.
+    - ``fit`` is added to the slot width (glue clearance).
+
+    The shelf's thickness is its local Y (``Board.thickness``); the slot
+    runs across the wall face, through both edges.
+    """
+
+    depth: Optional[float] = None
+    fit: float = 0.2
+
+    def resolve(self, shelf: EndSite, wall: FaceSite) -> ResolvedDado:
+        wall_t = wall.thickness
+        depth = self.depth if self.depth is not None else wall_t / 3.0
+        if depth <= 0:
+            raise ValueError(f"DadoSpec on {wall.label}: depth must be positive")
+        if depth >= wall_t:
+            raise ValueError(
+                f"Dado depth {depth:g} would pierce the wall {wall.label} "
+                f"(thickness {wall_t:g}); keep it under half the wall"
+            )
+        beam = wall.beam
+        span = beam.height if wall.which in ("px", "nx") else beam.width
+        if shelf.beam.width > span + 1e-6:
+            raise ValueError(
+                f"Dado: shelf {shelf.label} is {shelf.beam.width:g} wide but the "
+                f"wall face {wall.label} is only {span:g} across — the shelf "
+                "would overhang the side"
+            )
+        return ResolvedDado(
+            width=float(shelf.beam.height + self.fit),
+            depth=float(depth),
+            span=float(span),
+            fit=float(self.fit),
+        )

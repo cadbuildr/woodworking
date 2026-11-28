@@ -27,14 +27,6 @@ import numpy as np
 _ENDS = ("a", "b")
 _FACES = ("px", "nx", "py", "ny")
 
-# Unique-name counter for derived anchors (foundation derives anchors by name).
-_ANCHOR_SEQ = [0]
-
-
-def _seq() -> int:
-    _ANCHOR_SEQ[0] += 1
-    return _ANCHOR_SEQ[0]
-
 
 @dataclass(frozen=True)
 class EndSite:
@@ -213,9 +205,9 @@ class FaceSite:
         outward normal, so the offset is ``[z_along, 0, 0]``.
         """
         base = self.beam.anchor(f"face_{self.which}")
-        out = base.offset([self.z_along, 0.0, 0.0], name=f"site_{_seq()}")
+        out = base.offset([self.z_along, 0.0, 0.0], name="site")
         if self.clock_rad:
-            out = out.rotated(self.clock_rad, name=f"siteclk_{_seq()}")
+            out = out.rotated(self.clock_rad, name="siteclk")
         return out
 
 

@@ -19,11 +19,13 @@ pattern: half-blind dovetail, biscuit, pocket-hole, tambour.
 from __future__ import annotations
 
 import math
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from cadbuildr.foundation import (
+    Assembly,
     Connection,
     Extrusion,
+    Hole,
     PartModifier,
     Point,
     Rectangle,
@@ -32,62 +34,50 @@ from cadbuildr.foundation import (
     anchor_plane,
 )
 
-# Cuts extend slightly past the stock surfaces so coincident faces don't
-# leave zero-thickness slivers.
-_CUT_MARGIN = 0.5
+from cadbuildr.foundation.library import Num, operation
+
+from .beam import Beam
+from .cuts import CUT_MARGIN, offset_pocket_cut, pocket_cut, shoulder_cuts
+
+# Input vocabularies shared by every joint (enum widgets in the manifest).
+Face = Literal["px", "nx", "py", "ny"]
+End = Literal["a", "b"]
 
 
-def _pocket_cut(anchor: Any, size_x: float, size_y: float, depth: float) -> Extrusion:
-    """A rectangular cut sketched on the anchor plane, going into the part."""
-    sketch = Sketch(anchor_plane(anchor))
-    pocket = Rectangle.from_center_and_sides(sketch.origin, size_x, size_y)
-    return Extrusion(pocket, 0.0, -depth, cut=True)
+def _require_on_beam(
+    joint: str, param: str, at: float, beam: Any, role: str, hint: str
+) -> None:
+    """Positions along a part must land ON the part.
+
+    Without this, an out-of-range position silently cuts the joint in thin
+    air and mates the other part off the stock — the joint region does not
+    intersect the boards, and the first downstream consumer that selects
+    geometry there gets an empty set (`min() arg is an empty sequence`, the
+    wooden-chair "mortise vertices: 0" crash, 2026-07-20). Same contract as
+    fastened.screwed_overlap's crossing-center checks.
+    """
+    from .sites import _beam_label
+
+    if not 0.0 <= at <= beam.length:
+        raise ValueError(
+            f"{joint}: {param}={at:g} is outside the {role} "
+            f"({_beam_label(beam)}, length {beam.length:g}) — the requested "
+            f"joint region does not intersect the boards, so the joint would "
+            f"cut thin air. {param} runs along the {role.upper()}; {hint}"
+        )
 
 
-def _shoulder_cuts(
-    end_anchor: Any,
-    stock_w: float,
-    stock_h: float,
-    tenon_w: float,
-    tenon_h: float,
-    depth: float,
-) -> list[Extrusion]:
-    """Four strip cuts around the tenon on the beam end plane."""
-    sketch = Sketch(anchor_plane(end_anchor))
-    strip_x = (stock_w - tenon_w) / 2.0
-    strip_y = (stock_h - tenon_h) / 2.0
-    cuts = []
-    if strip_x > 0:
-        for side in (1.0, -1.0):
-            center = Point(
-                sketch, side * (tenon_w / 2.0 + strip_x / 2.0 + _CUT_MARGIN / 2.0), 0.0
-            )
-            rect = Rectangle.from_center_and_sides(
-                center, strip_x + _CUT_MARGIN, stock_h + 2 * _CUT_MARGIN
-            )
-            cuts.append(Extrusion(rect, 0.0, -depth, cut=True))
-    if strip_y > 0:
-        for side in (1.0, -1.0):
-            center = Point(
-                sketch, 0.0, side * (tenon_h / 2.0 + strip_y / 2.0 + _CUT_MARGIN / 2.0)
-            )
-            rect = Rectangle.from_center_and_sides(
-                center, tenon_w, strip_y + _CUT_MARGIN
-            )
-            cuts.append(Extrusion(rect, 0.0, -depth, cut=True))
-    return cuts
-
-
+@operation(category="Joints/Mortise & tenon", name="Mortise and tenon")
 def mortise_and_tenon(
-    assembly: Any,
-    tenon_beam: Any,
-    mortise_beam: Any,
-    face: str = "px",
+    assembly: Assembly,
+    tenon_beam: Beam,
+    mortise_beam: Beam,
+    face: Face = "px",
     at: Optional[float] = None,
-    end: str = "b",
+    end: End = "b",
     depth: Optional[float] = None,
     shoulder: Optional[float] = None,
-    fit: float = 0.2,
+    fit: Num(min=0, max=2, step=0.05) = 0.2,
     through: bool = False,
 ) -> Connection:
     """Join ``tenon_beam``'s end into ``mortise_beam``'s side face (T-joint).
@@ -110,6 +100,14 @@ def mortise_and_tenon(
     """
     if at is None:
         at = mortise_beam.length / 2.0
+    _require_on_beam(
+        "mortise_and_tenon",
+        "at",
+        at,
+        mortise_beam,
+        "mortise beam",
+        "did you swap tenon_beam and mortise_beam?",
+    )
     thickness = mortise_beam.face_thickness(face)
     if depth is None:
         depth = thickness if through else 0.6 * thickness
@@ -141,7 +139,7 @@ def mortise_and_tenon(
         modifiers=[
             PartModifier(
                 anchor=end_anchor,
-                operations=_shoulder_cuts(
+                operations=shoulder_cuts(
                     end_anchor,
                     tenon_beam.width,
                     tenon_beam.height,
@@ -153,12 +151,12 @@ def mortise_and_tenon(
             PartModifier(
                 anchor=pocket_anchor,
                 operations=[
-                    _pocket_cut(
+                    pocket_cut(
                         pocket_anchor,
                         tenon_w + 2.0 * fit,
                         tenon_h + 2.0 * fit,
                         # Through mortises pierce the far face cleanly.
-                        depth + (_CUT_MARGIN if through else fit),
+                        depth + (CUT_MARGIN if through else fit),
                     )
                 ],
             ),
@@ -168,13 +166,14 @@ def mortise_and_tenon(
     return connection
 
 
+@operation(category="Joints/Laps", name="Cross half-lap")
 def cross_lap(
-    assembly: Any,
-    beam_a: Any,
-    beam_b: Any,
+    assembly: Assembly,
+    beam_a: Beam,
+    beam_b: Beam,
     at_a: Optional[float] = None,
     at_b: Optional[float] = None,
-    fit: float = 0.2,
+    fit: Num(min=0, max=2, step=0.05) = 0.2,
 ) -> Connection:
     """Half-lap two beams crossing at a right angle.
 
@@ -191,6 +190,12 @@ def cross_lap(
         at_a = beam_a.length / 2.0
     if at_b is None:
         at_b = beam_b.length / 2.0
+    _require_on_beam(
+        "cross_lap", "at_a", at_a, beam_a, "first beam", "did you swap at_a and at_b?"
+    )
+    _require_on_beam(
+        "cross_lap", "at_b", at_b, beam_b, "second beam", "did you swap at_a and at_b?"
+    )
 
     depth_a = beam_a.height / 2.0
     depth_b = beam_b.height / 2.0
@@ -213,10 +218,10 @@ def cross_lap(
             PartModifier(
                 anchor=face_a,
                 operations=[
-                    _pocket_cut(
+                    pocket_cut(
                         face_a,
                         beam_b.width + fit,
-                        beam_a.width + 2 * _CUT_MARGIN,
+                        beam_a.width + 2 * CUT_MARGIN,
                         depth_a,
                     )
                 ],
@@ -224,10 +229,10 @@ def cross_lap(
             PartModifier(
                 anchor=face_b,
                 operations=[
-                    _pocket_cut(
+                    pocket_cut(
                         face_b,
                         beam_a.width + fit,
-                        beam_b.width + 2 * _CUT_MARGIN,
+                        beam_b.width + 2 * CUT_MARGIN,
                         depth_b,
                     )
                 ],
@@ -236,21 +241,6 @@ def cross_lap(
     )
     assembly.add_connection(connection)
     return connection
-
-
-def _offset_pocket_cut(
-    anchor: Any,
-    center: tuple[float, float],
-    size_x: float,
-    size_y: float,
-    depth: float,
-) -> Extrusion:
-    """Rectangular cut on the anchor plane at an off-center position."""
-    sketch = Sketch(anchor_plane(anchor))
-    rect = Rectangle.from_center_and_sides(
-        Point(sketch, center[0], center[1]), size_x, size_y
-    )
-    return Extrusion(rect, 0.0, -depth, cut=True)
 
 
 def _polygon_cut(
@@ -270,16 +260,17 @@ def _length_profile_cut(beam: Any, shape_builder) -> Extrusion:
     """Cut a 2D profile through the beam's whole length (edge-joint idiom)."""
     sketch = Sketch(beam.xy())
     shape = shape_builder(sketch)
-    return Extrusion(shape, beam.length + _CUT_MARGIN, -_CUT_MARGIN, cut=True)
+    return Extrusion(shape, beam.length + CUT_MARGIN, -CUT_MARGIN, cut=True)
 
 
+@operation(category="Joints/Butt", name="Butt joint")
 def butt_joint(
-    assembly: Any,
-    end_beam: Any,
-    face_beam: Any,
-    face: str = "px",
+    assembly: Assembly,
+    end_beam: Beam,
+    face_beam: Beam,
+    face: Face = "px",
     at: Optional[float] = None,
-    end: str = "b",
+    end: End = "b",
 ) -> Connection:
     """Plain butt: one beam's end against another's face (T), no shaping.
 
@@ -288,6 +279,14 @@ def butt_joint(
     """
     if at is None:
         at = face_beam.length / 2.0
+    _require_on_beam(
+        "butt_joint",
+        "at",
+        at,
+        face_beam,
+        "face beam",
+        "did you swap end_beam and face_beam?",
+    )
     seat = face_beam.anchor(f"face_{face}").offset([at, 0.0, 0.0], name=f"butt_{at:g}")
     connection = Connection(
         joint=RigidJoint(parent_anchor=seat, child_anchor=end_beam.anchor(f"end_{end}"))
@@ -296,12 +295,13 @@ def butt_joint(
     return connection
 
 
+@operation(category="Joints/Corners", name="Mitered butt")
 def mitered_butt(
-    assembly: Any,
-    beam_a: Any,
-    beam_b: Any,
-    end_a: str = "b",
-    end_b: str = "b",
+    assembly: Assembly,
+    beam_a: Beam,
+    beam_b: Beam,
+    end_a: End = "b",
+    end_b: End = "b",
 ) -> Connection:
     """Mitered corner: both ends cut 45° and mated into an L-frame.
 
@@ -334,15 +334,16 @@ def mitered_butt(
     return connection
 
 
+@operation(category="Joints/Housing", name="Dado (housing)")
 def dado_joint(
-    assembly: Any,
-    shelf: Any,
-    wall: Any,
-    face: str = "px",
+    assembly: Assembly,
+    shelf: Beam,
+    wall: Beam,
+    face: Face = "px",
     at: Optional[float] = None,
-    end: str = "b",
+    end: End = "b",
     depth: Optional[float] = None,
-    fit: float = 0.2,
+    fit: Num(min=0, max=2, step=0.05) = 0.2,
 ) -> Connection:
     """Dado: a three-sided slot across ``wall``'s face houses ``shelf``'s end.
 
@@ -351,13 +352,18 @@ def dado_joint(
     """
     if at is None:
         at = wall.length / 2.0
+    _require_on_beam(
+        "dado_joint", "at", at, wall, "wall", "did you swap shelf and wall?"
+    )
     thickness = wall.face_thickness(face)
     if depth is None:
         depth = 0.3 * thickness
     if depth >= thickness:
-        raise ValueError(f"Dado depth {depth} would pierce the wall (thickness {thickness})")
+        raise ValueError(
+            f"Dado depth {depth} would pierce the wall (thickness {thickness})"
+        )
 
-    slot_span = (wall.height if face in ("px", "nx") else wall.width) + 2 * _CUT_MARGIN
+    slot_span = (wall.height if face in ("px", "nx") else wall.width) + 2 * CUT_MARGIN
     face_at = wall.anchor(f"face_{face}").offset([at, 0.0, 0.0], name=f"dado_{at:g}")
     connection = Connection(
         joint=RigidJoint(
@@ -367,7 +373,9 @@ def dado_joint(
         modifiers=[
             PartModifier(
                 anchor=face_at,
-                operations=[_pocket_cut(face_at, shelf.width + fit, slot_span, depth + fit)],
+                operations=[
+                    pocket_cut(face_at, shelf.width + fit, slot_span, depth + fit)
+                ],
             )
         ],
     )
@@ -375,12 +383,13 @@ def dado_joint(
     return connection
 
 
+@operation(category="Joints/Housing", name="Rabbet")
 def rabbet_joint(
-    assembly: Any,
-    board: Any,
-    edge_board: Any,
+    assembly: Assembly,
+    board: Beam,
+    edge_board: Beam,
     recess: Optional[float] = None,
-    fit: float = 0.2,
+    fit: Num(min=0, max=2, step=0.05) = 0.2,
 ) -> Connection:
     """Rabbet corner: a two-sided step at ``edge_board``'s end (``end_b``,
     opening toward ``face_py``) seats ``board``'s end flush in the corner."""
@@ -396,19 +405,17 @@ def rabbet_joint(
     seat = face_py.offset([x_at, 0.0, -recess], name="rabbet_seat").rotated(
         math.pi / 2.0, name="rabbet_seat_cross"
     )
-    cut_anchor = face_py.offset(
-        [x_at + _CUT_MARGIN / 2.0, 0.0, 0.0], name="rabbet_cut"
-    )
+    cut_anchor = face_py.offset([x_at + CUT_MARGIN / 2.0, 0.0, 0.0], name="rabbet_cut")
     connection = Connection(
         joint=RigidJoint(parent_anchor=seat, child_anchor=board.anchor("end_b")),
         modifiers=[
             PartModifier(
                 anchor=cut_anchor,
                 operations=[
-                    _pocket_cut(
+                    pocket_cut(
                         cut_anchor,
-                        t_v + _CUT_MARGIN,
-                        edge_board.width + 2 * _CUT_MARGIN,
+                        t_v + CUT_MARGIN,
+                        edge_board.width + 2 * CUT_MARGIN,
                         recess,
                     )
                 ],
@@ -419,12 +426,13 @@ def rabbet_joint(
     return connection
 
 
+@operation(category="Joints/Laps", name="End half-lap")
 def end_lap(
-    assembly: Any,
-    beam_a: Any,
-    beam_b: Any,
+    assembly: Assembly,
+    beam_a: Beam,
+    beam_b: Beam,
     lap: Optional[float] = None,
-    fit: float = 0.2,
+    fit: Num(min=0, max=2, step=0.05) = 0.2,
 ) -> Connection:
     """Corner half-lap: both ends notched half-depth and overlapped at 90°."""
     if lap is None:
@@ -439,20 +447,20 @@ def end_lap(
     face_b = beam_b.anchor("face_py").offset([at_b, 0.0, 0.0], name="endlap_b")
     connection = Connection(
         joint=RigidJoint(
-            parent_anchor=face_a.offset([0.0, 0.0, -depth_a], name="endlap_a_mid").rotated(
-                math.pi / 2.0, name="endlap_a_cross"
-            ),
+            parent_anchor=face_a.offset(
+                [0.0, 0.0, -depth_a], name="endlap_a_mid"
+            ).rotated(math.pi / 2.0, name="endlap_a_cross"),
             child_anchor=face_b.offset([0.0, 0.0, -depth_b], name="endlap_b_mid"),
         ),
         modifiers=[
             PartModifier(
                 anchor=face_a,
                 operations=[
-                    _offset_pocket_cut(
+                    offset_pocket_cut(
                         face_a,
-                        (_CUT_MARGIN / 2.0, 0.0),
-                        lap + fit + _CUT_MARGIN,
-                        beam_a.width + 2 * _CUT_MARGIN,
+                        (CUT_MARGIN / 2.0, 0.0),
+                        lap + fit + CUT_MARGIN,
+                        beam_a.width + 2 * CUT_MARGIN,
                         depth_a,
                     )
                 ],
@@ -460,11 +468,11 @@ def end_lap(
             PartModifier(
                 anchor=face_b,
                 operations=[
-                    _offset_pocket_cut(
+                    offset_pocket_cut(
                         face_b,
-                        (_CUT_MARGIN / 2.0, 0.0),
-                        lap + fit + _CUT_MARGIN,
-                        beam_b.width + 2 * _CUT_MARGIN,
+                        (CUT_MARGIN / 2.0, 0.0),
+                        lap + fit + CUT_MARGIN,
+                        beam_b.width + 2 * CUT_MARGIN,
                         depth_b,
                     )
                 ],
@@ -475,77 +483,89 @@ def end_lap(
     return connection
 
 
+@operation(category="Joints/Butt", name="Doweled butt")
 def doweled_butt(
-    assembly: Any,
-    end_beam: Any,
-    face_beam: Any,
-    face: str = "px",
+    assembly: Assembly,
+    end_beam: Beam,
+    face_beam: Beam,
+    face: Face = "px",
     at: Optional[float] = None,
-    end: str = "b",
+    end: End = "b",
     n_dowels: int = 2,
-    dowel_diameter: float = 8.0,
-    dowel_length: float = 40.0,
-    fit: float = 0.2,
+    dowel_diameter: Num(min=3, max=25, step=1) = 8.0,
+    dowel_length: Num(min=10, max=120, step=1) = 40.0,
+    fit: Num(min=0, max=2, step=0.05) = 0.2,
 ) -> Connection:
     """Butt joint reinforced with dowel pins: matching holes are drilled in
     both pieces and real dowel parts are placed spanning the interface."""
     from .beam import Dowel
-    from cadbuildr.foundation import Circle
 
     if at is None:
         at = face_beam.length / 2.0
-    seat = face_beam.anchor(f"face_{face}").offset(
-        [at, 0.0, 0.0], name=f"dbutt_{at:g}"
+    _require_on_beam(
+        "doweled_butt",
+        "at",
+        at,
+        face_beam,
+        "face beam",
+        "did you swap end_beam and face_beam?",
     )
+    seat = face_beam.anchor(f"face_{face}").offset([at, 0.0, 0.0], name="dbutt")
     end_anchor = end_beam.anchor(f"end_{end}")
 
-    spread = end_beam.width / 2.0
-    offsets = [
-        (i - (n_dowels - 1) / 2.0) * (spread / max(1, (n_dowels - 1) / 2.0) / 2.0)
-        if n_dowels > 1
-        else 0.0
-        for i in range(n_dowels)
-    ]
+    # A row of n dowels centered on the joint, a quarter of the end beam's
+    # width apart (closer for longer rows so they stay on the stock).
+    pitch = end_beam.width / 4.0 / max(1.0, (n_dowels - 1) / 2.0)
+    first = -(n_dowels - 1) / 2.0 * pitch
+    seat_row = seat.offset([first, 0.0, 0.0], name="dowel_row").linear_pattern(
+        n_dowels, pitch
+    )
+    end_row = end_anchor.offset([first, 0.0, 0.0], name="dowel_row").linear_pattern(
+        n_dowels, pitch
+    )
     hole_r = dowel_diameter / 2.0 + fit
     hole_depth = dowel_length / 2.0 + fit
-
-    def _bore(anchor, dx):
-        sketch = Sketch(anchor_plane(anchor))
-        return Extrusion(
-            Circle(Point(sketch, dx, 0.0), hole_r), 0.0, -hole_depth, cut=True
-        )
 
     connection = Connection(
         joint=RigidJoint(parent_anchor=seat, child_anchor=end_anchor),
         modifiers=[
-            PartModifier(anchor=seat, operations=[_bore(seat, dx) for dx in offsets]),
+            PartModifier(
+                anchor=seat,
+                operations=[
+                    Hole(anchor=a, radius=hole_r, depth=hole_depth) for a in seat_row
+                ],
+            ),
             PartModifier(
                 anchor=end_anchor,
-                operations=[_bore(end_anchor, dx) for dx in offsets],
+                operations=[
+                    Hole(anchor=a, radius=hole_r, depth=hole_depth) for a in end_row
+                ],
             ),
         ],
     )
     assembly.add_connection(connection)
 
-    for i, dx in enumerate(offsets):
+    for hole_anchor in seat_row:
         dowel = Dowel(diameter=dowel_diameter, length=dowel_length)
-        assembly.add_joint(
-            RigidJoint(
-                parent_anchor=seat.offset([dx, 0.0, 0.0], name=f"dowel_{i}"),
-                child_anchor=dowel.anchor("mid"),
+        assembly.add_connection(
+            Connection(
+                joint=RigidJoint(
+                    parent_anchor=hole_anchor, child_anchor=dowel.anchor("mid")
+                )
             )
         )
     return connection
 
 
-def edge_joint(
-    assembly: Any, board_a: Any, board_b: Any
-) -> Connection:
+@operation(category="Joints/Edge", name="Glued edge joint")
+def edge_joint(assembly: Assembly, board_a: Beam, board_b: Beam) -> Connection:
     """Plain glued edge joint: two boards side by side forming a wider panel."""
     mid = board_a.length / 2.0
     connection = Connection(
         joint=RigidJoint(
-            parent_anchor=board_a.anchor("face_px").offset([mid, 0.0, 0.0], name="edge_a"),
+            parent_anchor=board_a.anchor("face_px").offset(
+                [mid, 0.0, 0.0], name="edge_a"
+            ),
             child_anchor=board_b.anchor("face_nx").offset(
                 [board_b.length / 2.0, 0.0, 0.0], name="edge_b"
             ),
@@ -555,13 +575,14 @@ def edge_joint(
     return connection
 
 
+@operation(category="Joints/Edge", name="Tongue and groove")
 def tongue_and_groove(
-    assembly: Any,
-    tongue_board: Any,
-    groove_board: Any,
+    assembly: Assembly,
+    tongue_board: Beam,
+    groove_board: Beam,
     tongue: Optional[float] = None,
     thickness: Optional[float] = None,
-    fit: float = 0.15,
+    fit: Num(min=0, max=2, step=0.05) = 0.15,
 ) -> Connection:
     """Edge joint with an interlocking tongue: two full-length rabbets form
     the tongue on one board, a matching full-length groove on the other."""
@@ -579,22 +600,22 @@ def tongue_and_groove(
         # Shoulder strip: from the tongue face out past the board surface,
         # spanning x from the shoulder line past the edge.
         y_lo = thickness / 2.0
-        y_hi = h_t / 2.0 + _CUT_MARGIN
+        y_hi = h_t / 2.0 + CUT_MARGIN
         y_c = side * (y_lo + y_hi) / 2.0
         size_y = y_hi - y_lo
-        x_c = w_t / 2.0 - tongue / 2.0 + _CUT_MARGIN / 2.0
+        x_c = w_t / 2.0 - tongue / 2.0 + CUT_MARGIN / 2.0
 
         def _builder(sketch, x_c=x_c, y_c=y_c, size_y=size_y):
             return Rectangle.from_center_and_sides(
-                Point(sketch, x_c, y_c), tongue + _CUT_MARGIN, size_y
+                Point(sketch, x_c, y_c), tongue + CUT_MARGIN, size_y
             )
 
         tongue_cuts.append(_length_profile_cut(tongue_board, _builder))
 
     def _groove_builder(sketch):
         return Rectangle.from_center_and_sides(
-            Point(sketch, -w_g / 2.0 + (tongue + fit) / 2.0 - _CUT_MARGIN / 2.0, 0.0),
-            tongue + fit + _CUT_MARGIN,
+            Point(sketch, -w_g / 2.0 + (tongue + fit) / 2.0 - CUT_MARGIN / 2.0, 0.0),
+            tongue + fit + CUT_MARGIN,
             thickness + 2.0 * fit,
         )
 
@@ -611,21 +632,24 @@ def tongue_and_groove(
         ),
         modifiers=[
             PartModifier(anchor=tongue_board.anchor("face_px"), operations=tongue_cuts),
-            PartModifier(anchor=groove_board.anchor("face_nx"), operations=[groove_cut]),
+            PartModifier(
+                anchor=groove_board.anchor("face_nx"), operations=[groove_cut]
+            ),
         ],
     )
     assembly.add_connection(connection)
     return connection
 
 
+@operation(category="Joints/Dovetails", name="Sliding dovetail")
 def sliding_dovetail(
-    assembly: Any,
-    tail_board: Any,
-    groove_board: Any,
+    assembly: Assembly,
+    tail_board: Beam,
+    groove_board: Beam,
     tail: Optional[float] = None,
     root: Optional[float] = None,
-    flare: float = 0.25,
-    fit: float = 0.15,
+    flare: Num(min=0.05, max=0.5, step=0.01, unit=None) = 0.25,
+    fit: Num(min=0, max=2, step=0.05) = 0.15,
 ) -> Connection:
     """Edge joint with a dovetail-profile tongue: like tongue-and-groove but
     the tongue flares (wider at its tip), mechanically locking the boards.
@@ -645,13 +669,13 @@ def sliding_dovetail(
 
     tail_cuts = []
     x_root = w_t / 2.0 - tail
-    x_tip = w_t / 2.0 + _CUT_MARGIN
+    x_tip = w_t / 2.0 + CUT_MARGIN
     for side in (1.0, -1.0):
         points = [
             (x_root, side * root / 2.0),
-            (x_tip, side * (tip / 2.0 + flare * _CUT_MARGIN)),
-            (x_tip, side * (h / 2.0 + _CUT_MARGIN)),
-            (x_root, side * (h / 2.0 + _CUT_MARGIN)),
+            (x_tip, side * (tip / 2.0 + flare * CUT_MARGIN)),
+            (x_tip, side * (h / 2.0 + CUT_MARGIN)),
+            (x_root, side * (h / 2.0 + CUT_MARGIN)),
         ]
 
         def _builder(sketch, points=points):
@@ -663,13 +687,13 @@ def sliding_dovetail(
 
         tail_cuts.append(_length_profile_cut(tail_board, _builder))
 
-    gx_open = -w_g / 2.0 - _CUT_MARGIN
+    gx_open = -w_g / 2.0 - CUT_MARGIN
     gx_bottom = -w_g / 2.0 + tail + fit
     groove_points = [
-        (gx_open, -(root / 2.0 + fit + flare * _CUT_MARGIN)),
+        (gx_open, -(root / 2.0 + fit + flare * CUT_MARGIN)),
         (gx_bottom, -(tip / 2.0 + fit)),
         (gx_bottom, tip / 2.0 + fit),
-        (gx_open, root / 2.0 + fit + flare * _CUT_MARGIN),
+        (gx_open, root / 2.0 + fit + flare * CUT_MARGIN),
     ]
 
     def _groove_builder(sketch):
@@ -692,7 +716,9 @@ def sliding_dovetail(
         ),
         modifiers=[
             PartModifier(anchor=tail_board.anchor("face_px"), operations=tail_cuts),
-            PartModifier(anchor=groove_board.anchor("face_nx"), operations=[groove_cut]),
+            PartModifier(
+                anchor=groove_board.anchor("face_nx"), operations=[groove_cut]
+            ),
         ],
     )
     assembly.add_connection(connection)
@@ -709,12 +735,13 @@ def _corner_seat(beam_a: Any, other_thickness: float) -> Any:
     )
 
 
+@operation(category="Joints/Corners", name="Box (finger) joint")
 def box_joint(
-    assembly: Any,
-    beam_a: Any,
-    beam_b: Any,
+    assembly: Assembly,
+    beam_a: Beam,
+    beam_b: Beam,
     n_segments: int = 5,
-    fit: float = 0.15,
+    fit: Num(min=0, max=2, step=0.05) = 0.15,
 ) -> Connection:
     """Box (finger) corner: alternating square fingers interlock at 90°.
 
@@ -735,11 +762,11 @@ def box_joint(
                 continue
             x_c = -w / 2.0 + (i + 0.5) * fw
             cuts.append(
-                _offset_pocket_cut(
+                offset_pocket_cut(
                     beam.anchor("end_b"),
                     (x_c, 0.0),
                     fw + fit,
-                    beam.height + 2 * _CUT_MARGIN,
+                    beam.height + 2 * CUT_MARGIN,
                     depth + fit,
                 )
             )
@@ -765,13 +792,14 @@ def box_joint(
     return connection
 
 
+@operation(category="Joints/Dovetails", name="Through dovetail")
 def through_dovetail(
-    assembly: Any,
-    tail_board: Any,
-    pin_board: Any,
+    assembly: Assembly,
+    tail_board: Beam,
+    pin_board: Beam,
     n_tails: int = 3,
-    angle: float = math.radians(14.0),
-    fit: float = 0.15,
+    angle: Num(min=0.1, max=0.35, step=0.01, unit="rad") = math.radians(14.0),
+    fit: Num(min=0, max=2, step=0.05) = 0.15,
 ) -> Connection:
     """Through dovetail corner: flared tails on one board interlock with pins
     on the other, visible from both faces.
@@ -799,8 +827,8 @@ def through_dovetail(
         for x_end_lo, x_end_hi, x_root_lo, x_root_hi, socket_depth in sockets:
             points = [
                 (length - socket_depth, x_root_lo),
-                (length + _CUT_MARGIN, x_end_lo),
-                (length + _CUT_MARGIN, x_end_hi),
+                (length + CUT_MARGIN, x_end_lo),
+                (length + CUT_MARGIN, x_end_hi),
                 (length - socket_depth, x_root_hi),
             ]
             cuts.append(_polygon_cut(anchor, points, depth))
@@ -809,17 +837,21 @@ def through_dovetail(
     # Sockets on the tail board = the gaps between tails (pins slide in):
     # narrow at the end face, wide at the root — the complement of the tails.
     tail_sockets = []
-    edges = [-w / 2.0 - _CUT_MARGIN] + [
-        c for center in tail_centers for c in (center, center)
-    ] + [w / 2.0 + _CUT_MARGIN]
+    edges = (
+        [-w / 2.0 - CUT_MARGIN]
+        + [c for center in tail_centers for c in (center, center)]
+        + [w / 2.0 + CUT_MARGIN]
+    )
     for i in range(n_tails + 1):
         lo_center = edges[2 * i]
         hi_center = edges[2 * i + 1]
         end_lo = lo_center + (tip / 2.0 if i > 0 else 0.0)
         end_hi = hi_center - (tip / 2.0 if i < n_tails else 0.0)
         root_lo = lo_center + (root / 2.0 if i > 0 else 0.0) - (fit if i > 0 else 0.0)
-        root_hi = hi_center - (root / 2.0 if i < n_tails else 0.0) + (
-            fit if i < n_tails else 0.0
+        root_hi = (
+            hi_center
+            - (root / 2.0 if i < n_tails else 0.0)
+            + (fit if i < n_tails else 0.0)
         )
         end_lo -= fit if i > 0 else 0.0
         end_hi += fit if i < n_tails else 0.0
@@ -832,11 +864,11 @@ def through_dovetail(
     def _pin_socket_cuts(outer_sign: float) -> list[Extrusion]:
         anchor = pin_board.anchor("end_b")
         h = pin_board.height
-        y_out = outer_sign * (h / 2.0 + _CUT_MARGIN)
-        y_in = -outer_sign * (h / 2.0 + _CUT_MARGIN)
+        y_out = outer_sign * (h / 2.0 + CUT_MARGIN)
+        y_in = -outer_sign * (h / 2.0 + CUT_MARGIN)
         # Extrapolate the flare past both faces by the margin.
-        half_out = tip / 2.0 + fit + flare * _CUT_MARGIN
-        half_in = root / 2.0 + fit - flare * _CUT_MARGIN
+        half_out = tip / 2.0 + fit + flare * CUT_MARGIN
+        half_in = root / 2.0 + fit - flare * CUT_MARGIN
         cuts = []
         for center in tail_centers:
             points = [
@@ -857,7 +889,7 @@ def through_dovetail(
             PartModifier(
                 anchor=tail_board.anchor("end_b"),
                 operations=_face_polygon_cuts(
-                    tail_board, tail_sockets, tail_board.height + 2 * _CUT_MARGIN
+                    tail_board, tail_sockets, tail_board.height + 2 * CUT_MARGIN
                 ),
             ),
             PartModifier(

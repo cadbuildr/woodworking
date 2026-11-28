@@ -79,6 +79,12 @@
       "python": "from cadbuildr.foundation import Assembly, show\nfrom cadbuildr.woodworking import Beam, edge_joint\n\nboard_a = Beam(100, 20, 320, color=\"#8a6a45\")\nboard_b = Beam(100, 20, 320, color=\"#d2b48c\")\n\nassembly = Assembly()\nassembly.add_component(board_a)\nedge_joint(assembly, board_a, board_b)\nshow(assembly)"
     },
     {
+      "id": "pocket-hole",
+      "title": "Pocket-hole screws",
+      "description": "A face-frame rail butted against a stile and fastened from two angled pockets in its hidden face: the stepped pockets stop short of the end, the pilots exit the end grain at mid-thickness.",
+      "python": "from cadbuildr.foundation import Assembly, show\nfrom cadbuildr.woodworking import Board, pocket_screw\n\nstile = Board(50, 19, 600, color=\"#8a6a45\")\nrail = Board(50, 19, 300, color=\"#d2b48c\")\n\nassembly = Assembly()\nassembly.add_component(stile)\npocket_screw(assembly, rail, stile, face=\"px\", at=300, end=\"a\")\nshow(assembly)"
+    },
+    {
       "id": "finger-box",
       "title": "Finger-Jointed Box",
       "group": "assembly",
@@ -98,6 +104,20 @@
       "group": "assembly",
       "description": "Four 45° corners closing a frame; each corner declares which face turns inward, and the closing corner must land within tolerance.",
       "python": "from cadbuildr.foundation import show\nfrom cadbuildr.woodworking import Beam, Joinery\n\nf1 = Beam(60, 20, 400, color=\"#c9a36a\")\nf2 = Beam(60, 20, 300, color=\"#8a6a45\")\nf3 = Beam(60, 20, 400, color=\"#d2b48c\")\nf4 = Beam(60, 20, 300, color=\"#a97c50\")\n\nj = Joinery()\nfor p, q in ((f1, f2), (f2, f3), (f3, f4), (f4, f1)):\n    j.miter(p.end(\"b\").inside(\"ny\"), q.end(\"a\").inside(\"ny\"))\nshow(j.build(ground=f1))"
+    },
+    {
+      "id": "bookshelf",
+      "title": "Dadoed bookshelf",
+      "group": "assembly",
+      "description": "Two sides and four shelves, each shelf housed in a dado on both sides. The first shelf places the right side; every other shelf closes a loop and is checked.",
+      "python": "from cadbuildr.foundation import show\nfrom cadbuildr.woodworking import Bookshelf\n\nshow(Bookshelf(height=1200, width=800, depth=280, shelves=4))"
+    },
+    {
+      "id": "table-frame",
+      "title": "Table frame",
+      "group": "assembly",
+      "description": "Four legs, four aprons, eight mortise & tenon joints around a closed loop, and a top seated on the legs. Short tenons keep the two mortises in each leg apart.",
+      "python": "from cadbuildr.foundation import show\nfrom cadbuildr.woodworking import TableFrame\n\nshow(TableFrame(length=1200, width=700, height=740))"
     }
   ]
 }

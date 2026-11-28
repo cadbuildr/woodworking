@@ -14,30 +14,39 @@ each other. Here an interface is a value object over explicit
 1. checks site bookkeeping (a beam end hosts at most one interface),
 2. checks interface occupancy volumes for collisions inside shared beams
    (crossing tenons in a table leg raise instead of silently overlapping),
-3. applies all cuts to the still-unplaced parts,
-4. solves placement from the interface graph (any ends, any order), and
-5. verifies loop-closing interfaces geometrically instead of failing —
-   a four-corner box is a first-class citizen.
+3. emits every interface as one foundation ``Connection`` (the rigid mate
+   plus ``PartModifier`` cuts on both beams), walking the interface graph
+   outward from the grounded part so each connection places a new part
+   (any ends, any order), and
+4. lets foundation verify loop-closing interfaces: a connection between two
+   already-placed parts places nothing and raises ``LoopClosureError`` when
+   they don't meet — a four-corner box is a first-class citizen.
+
+The assembly therefore carries the connection metadata (which joint, which
+cuts) exactly like the one-liners in :mod:`~.joints`.
 """
 
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
 from typing import Any, Optional
 
 import numpy as np
 
-from cadbuildr.foundation import Assembly, RigidJoint
-from cadbuildr.foundation.math_utils import (
-    compose_tf,
-    invert_tf,
-    tf_relative_to_frame,
+from cadbuildr.foundation import (
+    OBB,
+    Assembly,
+    Connection,
+    LoopClosureError,
+    PartModifier,
+    RigidJoint,
+    StringParameter,
+    obb_intersects,
 )
 
-from .joints import _CUT_MARGIN, _offset_pocket_cut, _pocket_cut, _shoulder_cuts
-from .sites import EndSite, FaceSite, _seq
-from .specs import FingerSpec, MiterSpec, TenonSpec
+from .cuts import CUT_MARGIN, offset_pocket_cut, pocket_cut, shoulder_cuts
+from .sites import EndSite, FaceSite
+from .specs import DadoSpec, FingerSpec, MiterSpec, TenonSpec
 
 
 class JoineryError(ValueError):
@@ -52,55 +61,22 @@ class JointCollisionError(JoineryError):
     """Two interfaces occupy overlapping wood inside the same beam."""
 
 
-class ClosureError(JoineryError):
-    """A loop-closing interface does not geometrically close."""
+class ClosureError(JoineryError, LoopClosureError):
+    """A loop-closing interface does not geometrically close.
+
+    Raised from foundation's ``LoopClosureError`` (and still one), with the
+    interface label in front."""
 
 
 class PlacementError(JoineryError):
     """The interface graph cannot place every part."""
 
 
-# --------------------------------------------------------------------------- #
-# Oriented bounding boxes (part-local): the "occupancy" every interface claims
-# inside each beam it touches, used for cross-interface collision checks.
-# --------------------------------------------------------------------------- #
-
-
-@dataclass(frozen=True)
-class OBB:
-    """Oriented box in beam-local coordinates: center, unit axes, half-extents."""
-
-    center: np.ndarray  # (3,)
-    axes: np.ndarray  # (3, 3), columns are unit axes
-    half: np.ndarray  # (3,)
-
-
-def obb_intersects(a: OBB, b: OBB, margin: float = 0.05) -> bool:
-    """Separating-axis test; ``margin`` shrinks both boxes so surface contact
-    and fit clearances don't count as collisions."""
-    ha = np.maximum(a.half - margin, 0.0)
-    hb = np.maximum(b.half - margin, 0.0)
-    r = a.axes.T @ b.axes
-    t = a.axes.T @ (b.center - a.center)
-    abs_r = np.abs(r) + 1e-9
-    for i in range(3):  # a's axes
-        if abs(t[i]) > ha[i] + hb @ abs_r[i]:
-            return False
-    for j in range(3):  # b's axes
-        if abs(t @ r[:, j]) > ha @ abs_r[:, j] + hb[j]:
-            return False
-    for i in range(3):  # cross products
-        for j in range(3):
-            axis = np.cross(a.axes[:, i], b.axes[:, j])
-            norm = np.linalg.norm(axis)
-            if norm < 1e-9:
-                continue
-            axis /= norm
-            ta = ha @ np.abs(a.axes.T @ axis)
-            tb = hb @ np.abs(b.axes.T @ axis)
-            if abs((b.center - a.center) @ axis) > ta + tb:
-                return False
-    return True
+# Occupancy boxes (part-local): the wood every interface claims inside each
+# beam it touches. Foundation's OBB / separating-axis test does the geometry;
+# ``_OCCUPANCY_MARGIN`` shrinks both boxes so surface contact and fit
+# clearances don't count as collisions.
+_OCCUPANCY_MARGIN = 0.05
 
 
 def _rot_about(axis: np.ndarray, angle: float) -> np.ndarray:
@@ -119,9 +95,9 @@ def _rot_about(axis: np.ndarray, angle: float) -> np.ndarray:
 class Interface:
     """A joinery interface between two beams.
 
-    Subclasses provide: consumed end sites, occupancy OBBs per beam, cut
-    operations per beam, and the two mate anchors (either may act as the
-    rigid-joint parent — a rigid mate with flip is symmetric).
+    Subclasses provide: consumed end sites, occupancy OBBs per beam, the
+    ``PartModifier`` cuts on each beam, and the two mate anchors (either may
+    act as the rigid-joint parent — a rigid mate with flip is symmetric).
     """
 
     label: str
@@ -136,19 +112,29 @@ class Interface:
     def occupancies(self) -> list[tuple[Any, OBB]]:
         raise NotImplementedError
 
-    def cuts(self) -> list[tuple[Any, list[Any]]]:
-        """(beam, [cut operations]) — applied before any placement."""
+    def modifiers(self) -> list[PartModifier]:
+        """The joinery cuts, one ``PartModifier`` per beam (anchored on it)."""
         raise NotImplementedError
 
     def mate_anchors(self) -> tuple[Any, Any]:
         """(anchor on parts[0], anchor on parts[1]); mated with flip."""
         raise NotImplementedError
 
+    def connection(self, parent: Any, child: Any) -> Connection:
+        """This interface as a foundation connection: mate + cuts."""
+        return Connection(
+            name=StringParameter(value=self.label),
+            joint=RigidJoint(parent_anchor=parent, child_anchor=child),
+            modifiers=[m for m in self.modifiers() if m.operations],
+        )
+
 
 class MortiseTenon(Interface):
     """``tenon`` (an end site) into ``mortise`` (a pinned face site)."""
 
-    def __init__(self, tenon: EndSite, mortise: FaceSite, spec: Optional[TenonSpec] = None):
+    def __init__(
+        self, tenon: EndSite, mortise: FaceSite, spec: Optional[TenonSpec] = None
+    ):
         if tenon.beam is mortise.beam:
             raise JoineryError("A mortise & tenon cannot join a beam to itself")
         self.tenon = tenon
@@ -190,20 +176,24 @@ class MortiseTenon(Interface):
         )
         return [(face.beam, pocket), (end.beam, stub)]
 
-    def cuts(self) -> list[tuple[Any, list[Any]]]:
+    def modifiers(self) -> list[PartModifier]:
         r = self.resolved
         beam = self.tenon.beam
         end_anchor = self.tenon.anchor()
-        shoulder_ops = _shoulder_cuts(
+        shoulder_ops = shoulder_cuts(
             end_anchor, beam.width, beam.height, r.width, r.thickness, r.length
         )
-        pocket_op = _pocket_cut(
-            self._pocket_anchor(),
+        pocket_anchor = self._pocket_anchor()
+        pocket_op = pocket_cut(
+            pocket_anchor,
             r.width + 2.0 * r.fit,
             r.thickness + 2.0 * r.fit,
-            r.length + (_CUT_MARGIN if r.through else r.fit),
+            r.length + (CUT_MARGIN if r.through else r.fit),
         )
-        return [(beam, shoulder_ops), (self.mortise.beam, [pocket_op])]
+        return [
+            PartModifier(anchor=end_anchor, operations=shoulder_ops),
+            PartModifier(anchor=pocket_anchor, operations=[pocket_op]),
+        ]
 
     def _pocket_anchor(self) -> Any:
         if not hasattr(self, "_pocket_anchor_cache"):
@@ -212,9 +202,82 @@ class MortiseTenon(Interface):
 
     def mate_anchors(self) -> tuple[Any, Any]:
         shoulder = self.tenon.anchor().offset(
-            [0.0, 0.0, -self.resolved.length], name=f"mt_shoulder_{_seq()}"
+            [0.0, 0.0, -self.resolved.length], name="mt_shoulder"
         )
         return (self._pocket_anchor(), shoulder)
+
+
+class Dado(Interface):
+    """``shelf`` (an end site) housed in a slot across ``wall`` (a pinned
+    face site) — the bookcase joint.
+
+    The slot runs across the wall face (through both edges), as wide as the
+    shelf is thick; the shelf's width lies across the face and its whole end
+    sits on the slot floor. A shelf between two sides is two dados: the
+    second one closes the loop (cut only, foundation checks it meets).
+    """
+
+    def __init__(self, shelf: EndSite, wall: FaceSite, spec: Optional[DadoSpec] = None):
+        if shelf.beam is wall.beam:
+            raise JoineryError("A dado cannot join a board to itself")
+        self.shelf = shelf
+        self.wall = wall
+        self.spec = spec or DadoSpec()
+        self.resolved = self.spec.resolve(shelf, wall)
+        self.label = f"dado({shelf.label} -> {wall.label})"
+
+    @property
+    def parts(self) -> tuple[Any, Any]:
+        return (self.wall.beam, self.shelf.beam)
+
+    def consumed_ends(self) -> list[EndSite]:
+        return [self.shelf]
+
+    def occupancies(self) -> list[tuple[Any, OBB]]:
+        r = self.resolved
+        face = self.wall
+        normal = face.normal
+        along = np.array([0.0, 0.0, 1.0])
+        rot = _rot_about(normal, face.clock_rad)
+        x_ax = rot @ along
+        y_ax = np.cross(normal, x_ax)
+        slot = OBB(
+            center=face.center_local() - normal * (r.depth / 2.0),
+            axes=np.column_stack([x_ax, y_ax, normal]),
+            half=np.array([r.width / 2.0, r.span / 2.0, r.depth / 2.0]),
+        )
+        end = self.shelf
+        beam = end.beam
+        stub = OBB(
+            center=np.array([0.0, 0.0, end.z_at]) - end.outward * (r.depth / 2.0),
+            axes=np.eye(3),
+            half=np.array([beam.width / 2.0, beam.height / 2.0, r.depth / 2.0]),
+        )
+        return [(face.beam, slot), (end.beam, stub)]
+
+    def _slot_anchor(self) -> Any:
+        if not hasattr(self, "_slot_anchor_cache"):
+            self._slot_anchor_cache = self.wall.anchor()
+        return self._slot_anchor_cache
+
+    def modifiers(self) -> list[PartModifier]:
+        r = self.resolved
+        anchor = self._slot_anchor()
+        slot = pocket_cut(anchor, r.width, r.span + 2.0 * CUT_MARGIN, r.depth)
+        return [PartModifier(anchor=anchor, operations=[slot])]
+
+    def mate_anchors(self) -> tuple[Any, Any]:
+        # Slot floor, turned 90° so the shelf's width (its local X) runs
+        # across the wall face and its thickness along the wall. The turn's
+        # sign follows the shelf end (end_a anchors are flipped about X), so
+        # the shelf's +Y always runs toward the wall's end_b: two sides
+        # joined by shelves stand the same way up.
+        floor = (
+            self._slot_anchor()
+            .offset([0.0, 0.0, -self.resolved.depth], name="dado_floor")
+            .rotated(self.shelf.y_sign * math.pi / 2.0, name="dado_cross")
+        )
+        return (floor, self.shelf.anchor())
 
 
 class _CornerInterface(Interface):
@@ -250,7 +313,7 @@ class _CornerInterface(Interface):
     def _child_anchor(self) -> Any:
         child = self.site_b.anchor()
         if self.child_clock:
-            child = child.rotated(self.child_clock, name=f"corner_clk_{_seq()}")
+            child = child.rotated(self.child_clock, name="corner_clk")
         return child
 
     def _end_zone(self, site: EndSite, depth: float) -> OBB:
@@ -269,7 +332,9 @@ class _CornerInterface(Interface):
 class BoxCorner(_CornerInterface):
     """Box (finger) corner between two beam ends, fold direction explicit."""
 
-    def __init__(self, site_a: EndSite, site_b: EndSite, spec: Optional[FingerSpec] = None):
+    def __init__(
+        self, site_a: EndSite, site_b: EndSite, spec: Optional[FingerSpec] = None
+    ):
         super().__init__(site_a, site_b)
         self.spec = spec or FingerSpec()
         if site_a.beam.width != site_b.beam.width:
@@ -286,7 +351,7 @@ class BoxCorner(_CornerInterface):
             (self.site_b.beam, self._end_zone(self.site_b, self.site_a.beam.height)),
         ]
 
-    def cuts(self) -> list[tuple[Any, list[Any]]]:
+    def modifiers(self) -> list[PartModifier]:
         n = self.spec.count
         fit = self.spec.fit
         w = self.site_a.beam.width
@@ -301,7 +366,7 @@ class BoxCorner(_CornerInterface):
             i = j if mirror > 0 else n - 1 - j
             return i not in parent_keeps
 
-        def socket_ops(site: EndSite, keep, depth: float) -> list[Any]:
+        def sockets(site: EndSite, keep, depth: float) -> PartModifier:
             anchor = site.anchor()
             ops = []
             for i in range(n):
@@ -309,27 +374,19 @@ class BoxCorner(_CornerInterface):
                     continue
                 x_c = -w / 2.0 + (i + 0.5) * fw
                 ops.append(
-                    _offset_pocket_cut(
+                    offset_pocket_cut(
                         anchor,
                         (x_c, 0.0),
                         fw + fit,
-                        site.beam.height + 2 * _CUT_MARGIN,
+                        site.beam.height + 2 * CUT_MARGIN,
                         depth + fit,
                     )
                 )
-            return ops
+            return PartModifier(anchor=anchor, operations=ops)
 
         return [
-            (
-                self.site_a.beam,
-                socket_ops(
-                    self.site_a, lambda i: i in parent_keeps, self.site_b.beam.height
-                ),
-            ),
-            (
-                self.site_b.beam,
-                socket_ops(self.site_b, child_keeps, self.site_a.beam.height),
-            ),
+            sockets(self.site_a, lambda i: i in parent_keeps, self.site_b.beam.height),
+            sockets(self.site_b, child_keeps, self.site_a.beam.height),
         ]
 
     def mate_anchors(self) -> tuple[Any, Any]:
@@ -338,9 +395,9 @@ class BoxCorner(_CornerInterface):
         t_a = self.site_a.beam.height
         parent = (
             self.site_a.anchor()
-            .rotated(-s * math.pi / 2.0, axis=[1.0, 0.0, 0.0], name=f"corner_tilt_{_seq()}")
-            .rotated(math.pi, name=f"corner_spin_{_seq()}")
-            .offset([0.0, -s * t_b / 2.0, -t_a / 2.0], name=f"corner_seat_{_seq()}")
+            .rotated(-s * math.pi / 2.0, axis=[1.0, 0.0, 0.0], name="corner_tilt")
+            .rotated(math.pi, name="corner_spin")
+            .offset([0.0, -s * t_b / 2.0, -t_a / 2.0], name="corner_seat")
         )
         return (parent, self._child_anchor())
 
@@ -355,7 +412,9 @@ class MiterCorner(_CornerInterface):
     anchors' +Z is then the wedge-removal side on their own beam.
     """
 
-    def __init__(self, site_a: EndSite, site_b: EndSite, spec: Optional[MiterSpec] = None):
+    def __init__(
+        self, site_a: EndSite, site_b: EndSite, spec: Optional[MiterSpec] = None
+    ):
         super().__init__(site_a, site_b)
         self.spec = spec or MiterSpec()
         if site_a.beam.height != site_b.beam.height:
@@ -387,11 +446,13 @@ class MiterCorner(_CornerInterface):
         rect = Rectangle.from_center_and_sides(sketch.origin, span, span)
         return Extrusion(rect, span, 0.0, cut=True)
 
-    def cuts(self) -> list[tuple[Any, list[Any]]]:
+    def modifiers(self) -> list[PartModifier]:
         pa, ca = self.mate_anchors()
         return [
-            (self.site_a.beam, [self._wedge_cut(self.site_a, pa, 0.25)]),
-            (self.site_b.beam, [self._wedge_cut(self.site_b, ca, 0.5)]),
+            PartModifier(
+                anchor=pa, operations=[self._wedge_cut(self.site_a, pa, 0.25)]
+            ),
+            PartModifier(anchor=ca, operations=[self._wedge_cut(self.site_b, ca, 0.5)]),
         ]
 
     def mate_anchors(self) -> tuple[Any, Any]:
@@ -399,16 +460,16 @@ class MiterCorner(_CornerInterface):
             t = self.site_a.beam.height
             parent = (
                 self.site_a.anchor()
-                .offset([0.0, 0.0, -t / 2.0], name=f"miter_mid_{_seq()}")
-                .rotated(-self.s_a * math.pi / 4.0, axis=[1.0, 0.0, 0.0], name=f"miter_tilt_{_seq()}")
+                .offset([0.0, 0.0, -t / 2.0], name="miter_mid")
+                .rotated(
+                    -self.s_a * math.pi / 4.0, axis=[1.0, 0.0, 0.0], name="miter_tilt"
+                )
             )
-            child = self.site_b.anchor().offset(
-                [0.0, 0.0, -t / 2.0], name=f"miter_mid_{_seq()}"
-            )
+            child = self.site_b.anchor().offset([0.0, 0.0, -t / 2.0], name="miter_mid")
             if self.child_clock:
-                child = child.rotated(self.child_clock, name=f"miter_clk_{_seq()}")
+                child = child.rotated(self.child_clock, name="miter_clk")
             child = child.rotated(
-                self.s_a * math.pi / 4.0, axis=[1.0, 0.0, 0.0], name=f"miter_tilt_{_seq()}"
+                self.s_a * math.pi / 4.0, axis=[1.0, 0.0, 0.0], name="miter_tilt"
             )
             self._mates = (parent, child)
         return self._mates
@@ -450,6 +511,11 @@ class Joinery:
     ) -> MiterCorner:
         return self.add(MiterCorner(site_a, site_b, spec))  # type: ignore[return-value]
 
+    def dado(
+        self, shelf: EndSite, wall: FaceSite, spec: Optional[DadoSpec] = None
+    ) -> Dado:
+        return self.add(Dado(shelf, wall, spec))  # type: ignore[return-value]
+
     # build ----------------------------------------------------------------
     def build(
         self,
@@ -458,58 +524,58 @@ class Joinery:
         pos_tol: float = 0.05,
         angle_tol_deg: float = 0.1,
     ) -> Assembly:
+        """Validate the interfaces, then add each one as a ``Connection``.
+
+        ``pos_tol`` / ``angle_tol_deg`` are the loop-closure tolerances
+        foundation applies to interfaces joining two already-placed parts.
+        """
         if not self.interfaces:
             raise JoineryError("No interfaces to build")
 
         self._check_sites()
         self._check_collisions()
-
-        for beam, ops in self._all_cuts():
-            if getattr(beam, "_placed_in", None) is not None:
-                raise PlacementError(
-                    "Parts must not be placed before Joinery.build(): pass the "
-                    "grounded part via build(ground=...) and let the builder "
-                    "place the rest"
-                )
-            if ops:
-                beam.add_operations(ops)
+        for interface in self.interfaces:
+            for part in interface.parts:
+                if getattr(part, "_placed_in", None) is not None:
+                    raise PlacementError(
+                        "Parts must not be placed before Joinery.build(): pass "
+                        "the grounded part via build(ground=...) and let the "
+                        "builder place the rest"
+                    )
 
         assembly = assembly or Assembly()
         assembly.add_component(ground)
         placed = {id(ground)}
         pending = list(self.interfaces)
-        closures: list[tuple[Interface, Any, Any]] = []
-
-        progress = True
-        while pending and progress:
-            progress = False
-            for interface in list(pending):
-                part_a, part_b = interface.parts
-                a_placed, b_placed = id(part_a) in placed, id(part_b) in placed
-                if not a_placed and not b_placed:
-                    continue
-                anchor_a, anchor_b = interface.mate_anchors()
-                pending.remove(interface)
-                progress = True
-                if a_placed and b_placed:
-                    closures.append((interface, anchor_a, anchor_b))
-                    continue
-                parent, child, child_part = (
-                    (anchor_a, anchor_b, part_b)
-                    if a_placed
-                    else (anchor_b, anchor_a, part_a)
-                )
-                assembly.add_joint(RigidJoint(parent_anchor=parent, child_anchor=child))
-                placed.add(id(child_part))
-
-        if pending:
-            labels = ", ".join(i.label for i in pending)
-            raise PlacementError(
-                f"Interfaces not reachable from the grounded part: {labels}"
+        # Each connection needs a placed parent: take the interfaces in an
+        # order that reaches out from the ground. One whose parts are both
+        # placed already closes a loop — foundation checks it meets.
+        while pending:
+            interface = next(
+                (i for i in pending if any(id(p) in placed for p in i.parts)), None
             )
-
-        for interface, anchor_a, anchor_b in closures:
-            self._check_closure(assembly, interface, anchor_a, anchor_b, pos_tol, angle_tol_deg)
+            if interface is None:
+                labels = ", ".join(i.label for i in pending)
+                raise PlacementError(
+                    f"Interfaces not reachable from the grounded part: {labels}"
+                )
+            pending.remove(interface)
+            part_a, part_b = interface.parts
+            anchor_a, anchor_b = interface.mate_anchors()
+            parent, child = (
+                (anchor_a, anchor_b) if id(part_a) in placed else (anchor_b, anchor_a)
+            )
+            try:
+                assembly.add_connection(
+                    interface.connection(parent, child),
+                    pos_tol=pos_tol,
+                    angle_tol_deg=angle_tol_deg,
+                )
+            except LoopClosureError as exc:
+                raise ClosureError(
+                    f"{exc} (check the beam lengths around the loop)"
+                ) from exc
+            placed.update((id(part_a), id(part_b)))
 
         return assembly
 
@@ -539,7 +605,7 @@ class Joinery:
                     ib, obb_b, _ = entries[j]
                     if ia is ib:
                         continue
-                    if obb_intersects(obb_a, obb_b):
+                    if obb_intersects(obb_a, obb_b, margin=_OCCUPANCY_MARGIN):
                         from .sites import _beam_label
 
                         raise JointCollisionError(
@@ -548,29 +614,3 @@ class Joinery:
                             "positions, shorten the joints, or miter the "
                             "meeting ends"
                         )
-
-    def _all_cuts(self) -> list[tuple[Any, list[Any]]]:
-        return [entry for interface in self.interfaces for entry in interface.cuts()]
-
-    def _check_closure(
-        self,
-        assembly: Assembly,
-        interface: Interface,
-        anchor_a: Any,
-        anchor_b: Any,
-        pos_tol: float,
-        angle_tol_deg: float,
-    ) -> None:
-        t_a, q_a = tf_relative_to_frame(anchor_a.frame, assembly.frame)
-        t_b, q_b = tf_relative_to_frame(anchor_b.frame, assembly.frame)
-        # Mate condition: B = A ∘ flip(π about X).
-        t_exp, q_exp = compose_tf(t_a, q_a, [0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0])
-        dt, dq = compose_tf(*invert_tf(t_exp, q_exp), t_b, q_b)
-        pos_err = float(np.linalg.norm(dt))
-        angle_err = math.degrees(2.0 * math.atan2(np.linalg.norm(dq[1:]), abs(dq[0])))
-        if pos_err > pos_tol or angle_err > angle_tol_deg:
-            raise ClosureError(
-                f"'{interface.label}' closes a loop but the parts don't meet: "
-                f"position off by {pos_err:.3f} mm, orientation by "
-                f"{angle_err:.3f}° — check the beam lengths around the loop"
-            )
