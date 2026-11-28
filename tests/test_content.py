@@ -63,7 +63,17 @@ def test_manifest_has_no_errors_and_toolbar_resolves(manifest):
     assert set(listed) == ids, "every item sits in exactly one ribbon section"
     assert len(listed) == len(set(listed))
     labels = [s["label"] for s in manifest["toolbar"]["sections"]]
-    assert labels == ["Stock", "Joinery", "Quick joints", "Fastening", "Projects"]
+    assert labels == [
+        "Stock",
+        "Joinery",
+        "Quick joints",
+        "Fastening",
+        "Projects",
+        "Cabinetry",
+        "Doors & drawers",
+        "Hardware",
+        "Furniture",
+    ]
 
 
 def test_site_operations_pick_sites_and_edit_specs(manifest):
