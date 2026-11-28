@@ -1,6 +1,6 @@
 ---
 name: cadbuildr-woodworking
-description: How to build wood structures with cadbuildr.woodworking — stock (Beam, Board, Lumber, Panel), the Joinery interface (mortise & tenon, dado, box corner, miter), pocket screws, ready-made furniture projects, cut lists, placement rules, and the errors its validators raise.
+description: How to build wood structures with cadbuildr.woodworking — stock (Beam, Board, Lumber, Panel), the Joinery interface (mortise & tenon, dado, box corner, miter, dovetail, butt with confirmat/Minifix/pocket screws), 32 mm-system cabinets (carcasses, hinges, slides, doors, drawers), furniture (desk, dining table and chair, bed frame), cut lists with sheet nesting and edge banding, placement rules, and the errors its validators raise.
 ---
 
 # cadbuildr-woodworking
@@ -116,6 +116,50 @@ case = J.build(ground=left)
 `DadoSpec.depth` defaults to a third of the side; the slot runs across the
 side face as wide as the shelf's `thickness`. Both sides stand the same
 way up whichever shelf end you use.
+
+## Cabinets and furniture (32 mm system)
+
+Start from these before hand-building a cabinet: they line-bore, groove,
+drill every fastener and hang the fronts on real hardware.
+
+| Want | Use |
+|---|---|
+| kitchen base / wall / pantry cabinet | `BaseCabinet(...)`, `WallCabinet(...)`, `TallCabinet(...)` (presets: US 24", EU 600…) |
+| any carcass | `Carcass(width, height, depth, kind="base"/"wall"/"tall", material="18 mm birch ply", back="groove"/"rabbet"/"none", joinery="confirmat"/"minifix"/"dado", toe_kick="us"/"eu"/"none", shelves=1, front="doors"/"drawers"/"none")` |
+| doors | `front="doors", doors=1/2, door_style="slab"/"shaker", overlay="full"/"half"/"inset"` |
+| drawers | `front="drawers", drawers=3, slide="ball-bearing"/"undermount", drawer_joinery="dovetail"/"dado"` |
+| open bookcase | `Bookcase(width, height, depth, shelves=4)` |
+| desk / dining table / chair | `Desk(length, width)` (740 mm), `DiningTable(seats=6)`, `DiningChair()` |
+| bed | `BedFrame("Queen (US)")`, `BedFrame("EU 160x200")` — opening = mattress + 10 mm |
+| loose parts | `SlabDoor`, `ShakerDoor`, `DrawerBox`, `DrawerFront`, `FaceFrame`, `CupHinge`, `HingePlate`, `BallBearingSlide`, `UndermountSlide`, `ConfirmatScrew`, `MinifixHousing`, `MinifixBolt`, `ShelfPin` |
+
+Sizing helpers: `hinge_overlay(overlay, C=5, plate=0)` (FA = C + 11 / 1.5 / −7 − P),
+`door_size(opening_w, opening_h, overlay, doors=1)`,
+`slide_clearance("ball-bearing", opening, side_t)` (opening − 25.4) or
+`"undermount"` (inside = opening − 42). Data and sources: `cadbuildr.woodworking.standards`.
+
+Carcass frame: +X front, +Y right, +Z up, left side grounded. Parts by role:
+`cab.sides`, `.bottom`, `.top`, `.stretchers`, `.back`, `.kick_board`,
+`.shelves`, `.pins`, `.doors`, `.hinges`, `.plates`, `.drawers`,
+`.drawer_fronts`, `.slides`, `.screws`.
+
+Carcass joints by hand: `j.butt(panel.end("b"), side.face("py").at(z, from_="a"), ButtSpec(fastener="confirmat"))`
+(`cross=False` runs the board along the face; `across=` shifts it toward the
+front). Dovetails: `j.dovetail(a.end("b").inside("ny"), b.end("a").inside("ny"), DovetailSpec(count=3, slope=1/8, tails="a"))`.
+
+Buying list:
+
+```python
+from cadbuildr.woodworking import cut_list, nest_sheets, format_sheets, edge_banding_bom, hardware_bom
+rows = cut_list(cab)
+print(format_sheets(nest_sheets(rows, sheet=(2440, 1220), kerf=4)))  # grain along 2440 for ply
+edge_banding_bom(rows)   # tape per material: thickness + 4 mm wide, +25 mm per edge
+hardware_bom(cab)        # {"CupHinge (full overlay)": 2, "ShelfPin": 4, ...}
+```
+
+Errors: `CarcassError`, `DoorError`, `HardwareError`, `FurnitureError`
+(bad sizes / options), `JointCollisionError` (two joints on the same wood),
+`ClosureError` (a hinge arm that misses its plate, rails that do not meet).
 
 ## Placement rules (the validators WILL catch you)
 

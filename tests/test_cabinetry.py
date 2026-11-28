@@ -682,3 +682,15 @@ def test_hardware_parts_build_and_have_interfaces():
         MinifixBolt(30)
     with pytest.raises(HardwareError):
         ConfirmatScrew(45)
+
+
+def test_readme_quickstart_runs(capsys):
+    import re
+    from pathlib import Path
+
+    readme = (Path(__file__).resolve().parents[1] / "README.md").read_text()
+    section = readme.split("## Quickstart", 1)[1].split("## Catalogue", 1)[0]
+    code = re.search(r"```python\n(.*?)```", section, re.S).group(1)
+    code = "\n".join(l for l in code.splitlines() if not l.startswith("show("))
+    exec(compile(code, "README quickstart", "exec"), {})
+    assert "sheets" in capsys.readouterr().out

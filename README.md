@@ -2,15 +2,15 @@
 
 ## Summary
 
-Wood joinery on CADbuildr foundation: stock (beams, boards, lumber, sheet panels), joints that cut and place the wood, a validating Joinery builder, pocket screws, furniture projects and cut lists.
+Wood joinery and cabinetry on CADbuildr foundation: stock, joints that cut and place the wood, 32 mm-system carcasses with real hardware, doors, drawers, furniture, cut lists and sheet nesting.
 
 ## Tags
 
-cad, python, wood, joinery, joints, furniture, cut-list, library
+cad, python, wood, joinery, joints, furniture, cabinetry, 32mm-system, cut-list, library
 
 ## Status
 
-yellow — manifest complete; joints not yet on foundation typed interfaces
+yellow — joints and cabinetry complete; joints not yet on foundation typed interfaces
 
 ## Guidelines
 
@@ -18,22 +18,56 @@ yellow — manifest complete; joints not yet on foundation typed interfaces
 - Separate WHERE (sites) from WHAT (spec dataclasses with documented defaults).
 - Validate interfaces as a set (`Joinery.build`): end reuse, collisions, loop closure.
 - Library code places parts with joints and anchors only: no `translate` / `tf=`.
-- Every configurable is decorated (`@part` / `@operation` / `@assembly`) and tested.
-- Dimensions in mm; errors name the joint, the part and the fix.
+- Every dimension is cited (`standards.py`) or listed under `Estimated:`.
+- Checks go in `__checks__`; errors name the joint, the part and the fix.
 
 ## Dependencies
 
 ### Upstream
 
-- (none)
+- cadbuildr-foundation
 
 ### Downstream
 
 - (none)
 
+## Quickstart
+
+```bash
+pip install cadbuildr-woodworking
+```
+
+```python
+from cadbuildr.foundation import show
+from cadbuildr.woodworking import BaseCabinet, cut_list, edge_banding_bom, hardware_bom, nest_sheets
+
+cab = BaseCabinet(width=600, height=870, depth=560, toe_kick="eu", front="drawers", drawers=3)
+rows = cut_list(cab)
+print(len(nest_sheets(rows, sheet=(2440, 1220))), "sheets")   # grain kept along 2440
+print(edge_banding_bom(rows), hardware_bom(cab))
+show(cab)
+```
+
+## Catalogue
+
+| Group | Items | Standard / datasheet |
+|---|---|---|
+| Stock | `Beam`, `Board`, `Lumber`, `Panel` (3–25 mm, 16/18/19 mm, US ply actuals; ply, MDF, melamine), `Dowel` | ALSC PS 20, EN 336 |
+| Joinery | `Joinery` with mortise & tenon, dado, box corner, miter, **dovetail**, **butt** (confirmat / Minifix / pocket) | — |
+| Carcasses | `Carcass`, `BaseCabinet`, `WallCabinet`, `TallCabinet`, `Bookcase`: line boring Ø5 × 12 on 32 mm, 37 mm setback; back in groove / rabbet; toe kick; shelves on pins | 32 mm system; US base 34-1/2" × 24", kick 4" × 3" |
+| Hinges | `CupHinge` (full / half / inset), `HingePlate` (0/3/6/9): cup Ø35 × 13, boring 45/9.5, overlay `C + k − P` | Blum CLIP top 110° tables (compatible) |
+| Slides | `BallBearingSlide` (45.7 high, 12.7 per side, 250–700), `UndermountSlide` (opening − 42, 13 mm recess) | Accuride 3832E, Blum TANDEM 563H (compatible) |
+| Connectors | `ConfirmatScrew` 7×50, `MinifixHousing` Ø15 × 12.5 at B = 24, `MinifixBolt`, `ShelfPin` 5 mm | Häfele (compatible) |
+| Doors & drawers | `SlabDoor`, `ShakerDoor`, `DrawerFront`, `DrawerBox` (dovetail / dado), `FaceFrame` (pocket / mortise), `door_size` | — |
+| Furniture | `Desk` (740 mm), `DiningTable` (600 mm per seat), `DiningChair` (450 seat), `BedFrame` (twin…king, EU 90–180 × 200) | EN 527-1, Neufert, mattress sizes |
+| Projects | `TableFrame`, `Bookshelf`, `PictureFrame`, `FingerJointBox` | — |
+| Cut list | `cut_list`, `optimize_lengths`, `nest_sheets` (2440 × 1220, grain), `edge_banding_bom`, `hardware_bom` | — |
+
+Every source is listed in `cadbuildr/woodworking/standards.py`.
+
 ## Requirements
 
-`cadbuildr-foundation` (PyPI). `cadbuildr-stdlib` is a dev / optional
+`cadbuildr-foundation` 0.3 (PyPI). `cadbuildr-stdlib` is a dev / optional
 dependency: its `WoodScrew` is what `screwed_overlap` and `pocket_screw`
 usually drive. The JOINERY demo site in `github-io/` runs every snippet of
 `github-io/src/examples.json` (tested by `tests/test_demo_examples.py`).
@@ -81,6 +115,10 @@ every item, grouped on the Woodworking ribbon:
 | Quick joints | the one-liners: `mortise_and_tenon`, `dado_joint`, `rabbet_joint`, `cross_lap`, `end_lap`, `butt_joint`, `doweled_butt`, `mitered_butt`, `box_joint`, `through_dovetail`, `sliding_dovetail`, `edge_joint`, `tongue_and_groove` |
 | Fastening | `screwed_overlap` (slat construction), `pocket_screw` (pocket-hole joinery) |
 | Projects | `TableFrame` (dining / coffee / side table, stool), `Bookshelf`, `PictureFrame`, `FingerJointBox` |
+| Cabinetry | `Carcass`, `BaseCabinet`, `WallCabinet`, `TallCabinet`, `Bookcase` |
+| Doors & drawers | `SlabDoor`, `ShakerDoor`, `DrawerFront`, `DrawerBox`, `FaceFrame` |
+| Hardware | `CupHinge`, `HingePlate`, `BallBearingSlide`, `UndermountSlide`, `ConfirmatScrew`, `MinifixHousing`, `MinifixBolt`, `ShelfPin` |
+| Furniture | `Desk`, `DiningTable`, `DiningChair`, `BedFrame` |
 
 ## Two API levels
 
@@ -97,8 +135,22 @@ every item, grouped on the Woodworking ribbon:
 `optimize_lengths(rows, stock_length=2400, kerf=3, section=(38, 89))` packs
 the pieces onto stock boards.
 
+## Cabinetry
+
+All carcass hardware is drilled where the datasheet puts it: shelf-pin rows
+37 mm in on the 32 mm grid, hinge plates on the 37 mm line, cup bores
+22.5 mm from the door edge at C = 5. Each hinge arm closes a kinematic
+loop on its mounting plate, so a wrong overlay, crank or setback raises
+instead of leaving a floating hinge.
+
+```python
+from cadbuildr.woodworking import Carcass, DrawerBox, ShakerDoor
+Carcass(kind="wall", width=800, height=720, depth=320, doors=2, door_style="shaker", overlay="inset")
+DrawerBox(500, 450, 150, joinery="dovetail")
+```
+
 ## Planned
 
 Half-blind and sliding dovetails on `Joinery`, bridle, haunched / wedged /
-drawbored tenons, biscuits and dominos, scarf joints, cabinet and drawer
-projects, sheet nesting.
+drawbored tenons, biscuits and dominos, scarf joints, hinge opening
+kinematics, face-frame cabinets.

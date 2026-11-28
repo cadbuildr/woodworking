@@ -118,6 +118,27 @@
       "group": "assembly",
       "description": "Four legs, four aprons, eight mortise & tenon joints around a closed loop, and a top seated on the legs. Short tenons keep the two mortises in each leg apart.",
       "python": "from cadbuildr.foundation import show\nfrom cadbuildr.woodworking import TableFrame\n\nshow(TableFrame(length=1200, width=700, height=740))"
+    },
+    {
+      "id": "base-cabinet",
+      "title": "Base cabinet (32 mm system)",
+      "group": "assembly",
+      "description": "A frameless base cabinet: line-bored sides, confirmat-screwed bottom and stretchers, a 6 mm back in a groove, a toe kick, a shelf on pins and a slab door on two 35 mm cup hinges whose arms close on their mounting plates.",
+      "python": "from cadbuildr.foundation import show\nfrom cadbuildr.woodworking import BaseCabinet\n\nshow(BaseCabinet(width=600, height=870, depth=560, toe_kick=\"eu\"))"
+    },
+    {
+      "id": "drawer-box",
+      "title": "Dovetailed drawer box",
+      "group": "assembly",
+      "description": "Four sides with through dovetails (tails on the sides, 1:8 slope) and a 6 mm bottom in a groove 13 mm up, ready for undermount runners.",
+      "python": "from cadbuildr.foundation import show\nfrom cadbuildr.woodworking import DrawerBox\n\nshow(DrawerBox(width=500, depth=450, height=150, joinery=\"dovetail\"))"
+    },
+    {
+      "id": "bed-frame",
+      "title": "Bed frame (EU 160x200)",
+      "group": "assembly",
+      "description": "Posts and rails mortise-and-tenoned around a mattress-sized opening, ledgers, slats at most 70 mm apart and a centre rail with a support leg.",
+      "python": "from cadbuildr.foundation import show\nfrom cadbuildr.woodworking import BedFrame\n\nshow(BedFrame(\"EU 160x200\"))"
     }
   ]
 }
