@@ -4,7 +4,13 @@ All notable changes to `cadbuildr-woodworking` are listed here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/).
 
-## [0.4.0] - unreleased
+## [0.4.1] - 2026-12-14
+
+### Changed
+- Works with `cadbuildr-foundation` 0.4: the pin is now `>=0.3.0,<0.5.0`,
+  so installing it no longer downgrades Foundation (stdlib dev pin `<0.7.0`).
+
+## [0.4.0] - 2026-11-28
 
 ### Added
 - Nov-27 refactor: library manifest for
