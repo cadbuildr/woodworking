@@ -1,0 +1,935 @@
+{
+  "version": 1,
+  "project": "cadbuildr/woodworking",
+  "commit": "7e4f43877ee4de1ff465bbbd7c35731cd58d48a0",
+  "builtAt": "2026-12-15T21:59:21Z",
+  "foundation": "0.4.2",
+  "renderer": "67147efb8c40",
+  "default": "base-cabinet",
+  "entries": [
+    {
+      "id": "base-cabinet",
+      "title": "Base cabinet",
+      "source": "github-io/.examples/base-cabinet.py",
+      "params": {},
+      "kernel": "replicad",
+      "kernelVersion": null,
+      "meshCacheKey": null,
+      "parts": 35,
+      "triangles": 104324,
+      "artifacts": {
+        "mesh": {
+          "url": "base-cabinet/mesh.json",
+          "format": "kernel-json",
+          "bytes": 2968375,
+          "sha256": "67fde88e891ac482b17ef00013a630ddf2018ceaed746cb8a1211dbb8a3638bd"
+        },
+        "glb": {
+          "url": "base-cabinet/model.glb",
+          "bytes": 1795576,
+          "sha256": "6f04ab961b032e27a7f3c6bb9f96cc10bf0cb3638e0f3e38b1ce7f7081f6dd1f"
+        },
+        "dag": {
+          "url": "base-cabinet/dag.json",
+          "bytes": 648035,
+          "sha256": "521d5fd47acde9d878f1c34e3b8b429169530483f8dc60dfdae31aec4fcd1277"
+        },
+        "thumbnail": {
+          "url": "base-cabinet/thumbnail.png",
+          "width": 800,
+          "height": 600,
+          "bytes": 25839,
+          "sha256": "f8a74f09111ad632eda7ab9fee8f1130546fa0c18fb8a7eb49bab7f591903997"
+        },
+        "step": {
+          "url": "base-cabinet/step.zip",
+          "files": 35,
+          "bytes": 7108601,
+          "sha256": "9667fc741b3f6a88eca9d1100be6ed01d7eb6e52858909bb051eeb516fbf2490"
+        }
+      }
+    },
+    {
+      "id": "bed-frame",
+      "title": "Bed frame",
+      "source": "github-io/.examples/bed-frame.py",
+      "params": {},
+      "kernel": "replicad",
+      "kernelVersion": null,
+      "meshCacheKey": null,
+      "parts": 28,
+      "triangles": 656,
+      "artifacts": {
+        "mesh": {
+          "url": "bed-frame/mesh.json",
+          "format": "kernel-json",
+          "bytes": 33401,
+          "sha256": "f387b912f5bc60dd18644fa214065eba324214f74e5399169150d8917df3cb80"
+        },
+        "glb": {
+          "url": "bed-frame/model.glb",
+          "bytes": 30460,
+          "sha256": "1a95f24344c50f048651debfa2bd5a2eddc10300dfd739f6b712780bf0e8ae2a"
+        },
+        "dag": {
+          "url": "bed-frame/dag.json",
+          "bytes": 243485,
+          "sha256": "478085650acc8368f5169d9eca98293ead8f9ad3443f08d77f6a46d1dcf27240"
+        },
+        "thumbnail": {
+          "url": "bed-frame/thumbnail.png",
+          "width": 800,
+          "height": 600,
+          "bytes": 59875,
+          "sha256": "0601936f23925643477455a3a412f9ad18c033a47be2220a89a041938c55563d"
+        },
+        "step": {
+          "url": "bed-frame/step.zip",
+          "files": 28,
+          "bytes": 79923,
+          "sha256": "4d605761a010d0be85db1d3f407e0a9918c8260e9cebe55c6c9f1467980dcc56"
+        }
+      }
+    },
+    {
+      "id": "bookshelf",
+      "title": "Bookshelf",
+      "source": "github-io/.examples/bookshelf.py",
+      "params": {},
+      "kernel": "replicad",
+      "kernelVersion": null,
+      "meshCacheKey": null,
+      "parts": 6,
+      "triangles": 200,
+      "artifacts": {
+        "mesh": {
+          "url": "bookshelf/mesh.json",
+          "format": "kernel-json",
+          "bytes": 12299,
+          "sha256": "a9269bfd8b4a895395dfc4d4b2798f0980168d872a48122dd85b2c344293a63e"
+        },
+        "glb": {
+          "url": "bookshelf/model.glb",
+          "bytes": 10960,
+          "sha256": "8b46025bc3473037b6d99340518a0f3f51622cb59521888ac3bed7e16f827f81"
+        },
+        "dag": {
+          "url": "bookshelf/dag.json",
+          "bytes": 67996,
+          "sha256": "12eb5faf35fb3dae3f368dddc42e1ecc6d638a3366a84355d4b7d221218d431b"
+        },
+        "thumbnail": {
+          "url": "bookshelf/thumbnail.png",
+          "width": 800,
+          "height": 600,
+          "bytes": 20026,
+          "sha256": "d18aab901a7f8191bf51fb6c192dadd08f1e6905b55e2c3dc508a4108f070ea8"
+        },
+        "step": {
+          "url": "bookshelf/step.zip",
+          "files": 6,
+          "bytes": 20422,
+          "sha256": "2b581d45b20052df92e46d7f35b42a0de13fe0ee39419611cb5e7b94dbd36802"
+        }
+      }
+    },
+    {
+      "id": "box-joint",
+      "title": "Box joint",
+      "source": "github-io/.examples/box-joint.py",
+      "params": {},
+      "kernel": "replicad",
+      "kernelVersion": null,
+      "meshCacheKey": null,
+      "parts": 2,
+      "triangles": 120,
+      "artifacts": {
+        "mesh": {
+          "url": "box-joint/mesh.json",
+          "format": "kernel-json",
+          "bytes": 8393,
+          "sha256": "2dd5b876b856c7018891d272953dd9bc0c7877f62f70235bc6c9bc5d74482ebd"
+        },
+        "glb": {
+          "url": "box-joint/model.glb",
+          "bytes": 7316,
+          "sha256": "efb241baf3c40287a77393e81678b1f579b4b70340aabc8f40a80aad484ccf06"
+        },
+        "dag": {
+          "url": "box-joint/dag.json",
+          "bytes": 43693,
+          "sha256": "3e30de1ccbf9249d78cb6497bfe5c3de2e1b091a250708b7d55d61e05a5f2d23"
+        },
+        "thumbnail": {
+          "url": "box-joint/thumbnail.png",
+          "width": 800,
+          "height": 600,
+          "bytes": 19060,
+          "sha256": "46af28d9d001c028a1adb8ff107bbbccc538386186fabf3c6b4dfeadad283bcd"
+        },
+        "step": {
+          "url": "box-joint/step.zip",
+          "files": 2,
+          "bytes": 10286,
+          "sha256": "1156a059f99da4e949c5d873fcadec726248c42ebe99abdf589b8f3d121ee08a"
+        }
+      }
+    },
+    {
+      "id": "butt",
+      "title": "Butt",
+      "source": "github-io/.examples/butt.py",
+      "params": {},
+      "kernel": "replicad",
+      "kernelVersion": null,
+      "meshCacheKey": null,
+      "parts": 2,
+      "triangles": 24,
+      "artifacts": {
+        "mesh": {
+          "url": "butt/mesh.json",
+          "format": "kernel-json",
+          "bytes": 2106,
+          "sha256": "42e24b4365e126dd8babd30ab7cb29045f2f2cdd92a8fb064d553e1863c4f712"
+        },
+        "glb": {
+          "url": "butt/model.glb",
+          "bytes": 2792,
+          "sha256": "fda6011b7c73cc9b258a852181a793fb0b8eb63d9697ef1f3c2d1a95d67dbd3e"
+        },
+        "dag": {
+          "url": "butt/dag.json",
+          "bytes": 19674,
+          "sha256": "8d8fe4e1489663d6e228732747c333e9e0012c9598b636b6aa6784e7b82e371d"
+        },
+        "thumbnail": {
+          "url": "butt/thumbnail.png",
+          "width": 800,
+          "height": 600,
+          "bytes": 17787,
+          "sha256": "0c83ffb30a20b82ab88d8aadb5ceefe842aa116fb4d4b34744b635f428a35578"
+        },
+        "step": {
+          "url": "butt/step.zip",
+          "files": 2,
+          "bytes": 4082,
+          "sha256": "4669cb0c3d624b6ccea9d1341fad89980879c45fb04c11670cf5cd362d8ae211"
+        }
+      }
+    },
+    {
+      "id": "cross-lap",
+      "title": "Cross lap",
+      "source": "github-io/.examples/cross-lap.py",
+      "params": {},
+      "kernel": "replicad",
+      "kernelVersion": null,
+      "meshCacheKey": null,
+      "parts": 2,
+      "triangles": 56,
+      "artifacts": {
+        "mesh": {
+          "url": "cross-lap/mesh.json",
+          "format": "kernel-json",
+          "bytes": 3953,
+          "sha256": "03afd32b11902d8bedffe6b0e6afbb03b2d43e6acb98e648fbb605096852b73b"
+        },
+        "glb": {
+          "url": "cross-lap/model.glb",
+          "bytes": 4360,
+          "sha256": "9c71f7600ce5d93c191f8c673ace398a96164e1e2cad038833171b2e8b1d78a1"
+        },
+        "dag": {
+          "url": "cross-lap/dag.json",
+          "bytes": 27070,
+          "sha256": "04ce0e9b345c8fa13f99b266a95791ce4f4168b103aaa7bcb75504e832e8b931"
+        },
+        "thumbnail": {
+          "url": "cross-lap/thumbnail.png",
+          "width": 800,
+          "height": 600,
+          "bytes": 19099,
+          "sha256": "648f6ec48d7a1ad66663091ad20b16d9da638a446e020572743e9094a6753ee6"
+        },
+        "step": {
+          "url": "cross-lap/step.zip",
+          "files": 2,
+          "bytes": 6138,
+          "sha256": "2fe0721b8b6809510cf4294b2a2a947e2d68a704f9d7d6d24e501b18d4463d8a"
+        }
+      }
+    },
+    {
+      "id": "dado",
+      "title": "Dado",
+      "source": "github-io/.examples/dado.py",
+      "params": {},
+      "kernel": "replicad",
+      "kernelVersion": null,
+      "meshCacheKey": null,
+      "parts": 2,
+      "triangles": 40,
+      "artifacts": {
+        "mesh": {
+          "url": "dado/mesh.json",
+          "format": "kernel-json",
+          "bytes": 3022,
+          "sha256": "db1d5734efa83895cacccdb70f4c44a876c1f78d77bfc5417929e9d544145630"
+        },
+        "glb": {
+          "url": "dado/model.glb",
+          "bytes": 3548,
+          "sha256": "f64d5c4158e43130dc84fcfb2ddf8d7352cf1609d5162b848cc472a814c6bb29"
+        },
+        "dag": {
+          "url": "dado/dag.json",
+          "bytes": 24603,
+          "sha256": "f0e63bcd9b5944842db7165786c8fc6b4b4caa65dcda56383d7c4c8fbe167d5d"
+        },
+        "thumbnail": {
+          "url": "dado/thumbnail.png",
+          "width": 800,
+          "height": 600,
+          "bytes": 19399,
+          "sha256": "2afef37333aa67932cfcf64d515d68424dbd0cb981baf01ca5635ce305dbdb10"
+        },
+        "step": {
+          "url": "dado/step.zip",
+          "files": 2,
+          "bytes": 5113,
+          "sha256": "439158e10f112b902dbd3b9096333845f7bbdf72e1d8250ff3ff9c7406c7f849"
+        }
+      }
+    },
+    {
+      "id": "doweled-butt",
+      "title": "Doweled butt",
+      "source": "github-io/.examples/doweled-butt.py",
+      "params": {},
+      "kernel": "replicad",
+      "kernelVersion": null,
+      "meshCacheKey": null,
+      "parts": 4,
+      "triangles": 1552,
+      "artifacts": {
+        "mesh": {
+          "url": "doweled-butt/mesh.json",
+          "format": "kernel-json",
+          "bytes": 96490,
+          "sha256": "94fb3cc990af0012b4499fb037e18dc67d5b9e4c70e15b7d3ec432a37113befc"
+        },
+        "glb": {
+          "url": "doweled-butt/model.glb",
+          "bytes": 65060,
+          "sha256": "1069da89eda2510caea8d48d06cf06b2578c804c6a63b5502850fa816c4bab71"
+        },
+        "dag": {
+          "url": "doweled-butt/dag.json",
+          "bytes": 39102,
+          "sha256": "b9061f6f947b3d49bb60ad1f47509c1d59bbfd8d8f6b7af038a5c6fdb6f2cb0e"
+        },
+        "thumbnail": {
+          "url": "doweled-butt/thumbnail.png",
+          "width": 800,
+          "height": 600,
+          "bytes": 17960,
+          "sha256": "382bf0a398a1e64e6523a78ef7a00e55da2699871a2ce0a6a33a299a2d355b91"
+        },
+        "step": {
+          "url": "doweled-butt/step.zip",
+          "files": 4,
+          "bytes": 8940,
+          "sha256": "9e7e720c9a5605b2da57b2ce7d3bf1df649763135b6bb3a422fa2c5ceb944b23"
+        }
+      }
+    },
+    {
+      "id": "drawer-box",
+      "title": "Drawer box",
+      "source": "github-io/.examples/drawer-box.py",
+      "params": {},
+      "kernel": "replicad",
+      "kernelVersion": null,
+      "meshCacheKey": null,
+      "parts": 5,
+      "triangles": 508,
+      "artifacts": {
+        "mesh": {
+          "url": "drawer-box/mesh.json",
+          "format": "kernel-json",
+          "bytes": 24704,
+          "sha256": "a09971a45a9a404d278796918265479a1ca0e5a387a125aff1e2f6ec3790f867"
+        },
+        "glb": {
+          "url": "drawer-box/model.glb",
+          "bytes": 21584,
+          "sha256": "40f85edbcdf7870a06b27706c3e15ebc74adf431b958320aa82f8ee70d77603a"
+        },
+        "dag": {
+          "url": "drawer-box/dag.json",
+          "bytes": 106578,
+          "sha256": "c723e8905973149989b7e31aa8181b992f59b339d9a2b3532933a2577706b214"
+        },
+        "thumbnail": {
+          "url": "drawer-box/thumbnail.png",
+          "width": 800,
+          "height": 600,
+          "bytes": 21932,
+          "sha256": "5aaf965d498472f8d33236db726d84e8c1777e699a9dd74cdba404efadf3bafd"
+        },
+        "step": {
+          "url": "drawer-box/step.zip",
+          "files": 5,
+          "bytes": 39912,
+          "sha256": "fe15661223d788066137ac4a3ce5f59e68b6485b32bba2fb86e551f2956d8c0b"
+        }
+      }
+    },
+    {
+      "id": "edge",
+      "title": "Edge",
+      "source": "github-io/.examples/edge.py",
+      "params": {},
+      "kernel": "replicad",
+      "kernelVersion": null,
+      "meshCacheKey": null,
+      "parts": 2,
+      "triangles": 24,
+      "artifacts": {
+        "mesh": {
+          "url": "edge/mesh.json",
+          "format": "kernel-json",
+          "bytes": 1369,
+          "sha256": "8d91ee52597e6b4e9594d06c626a1f26eb82107c00cb2673fd118334f99032a5"
+        },
+        "glb": {
+          "url": "edge/model.glb",
+          "bytes": 1932,
+          "sha256": "90b76236bbacd6170bee143b8500ef7e106a5d3904ee395e0f8ab823e84deeb3"
+        },
+        "dag": {
+          "url": "edge/dag.json",
+          "bytes": 20833,
+          "sha256": "5498799a45341ffe31488293433b12c548860e1d74520a72a22a94f21562c6c1"
+        },
+        "thumbnail": {
+          "url": "edge/thumbnail.png",
+          "width": 800,
+          "height": 600,
+          "bytes": 16237,
+          "sha256": "cc347fbd4c27d726f12df9c721bae94dae9f6795b6bd9ee3d30c8a9110cf906b"
+        },
+        "step": {
+          "url": "edge/step.zip",
+          "files": 2,
+          "bytes": 4054,
+          "sha256": "76c07493035fb6c64a5b3945799ab0f5eaca8d438a3de0255ee839bb3b8b77fc"
+        }
+      }
+    },
+    {
+      "id": "end-lap",
+      "title": "End lap",
+      "source": "github-io/.examples/end-lap.py",
+      "params": {},
+      "kernel": "replicad",
+      "kernelVersion": null,
+      "meshCacheKey": null,
+      "parts": 2,
+      "triangles": 40,
+      "artifacts": {
+        "mesh": {
+          "url": "end-lap/mesh.json",
+          "format": "kernel-json",
+          "bytes": 1821,
+          "sha256": "3c143174a1b9e72e8440c780fca46fd0a8248eed4774dac74d7aca98da8ae0f7"
+        },
+        "glb": {
+          "url": "end-lap/model.glb",
+          "bytes": 2324,
+          "sha256": "0c68158020faaa57ee3f7e2d76b189f5142b1c9ba2612f540aad39fc91e1d34d"
+        },
+        "dag": {
+          "url": "end-lap/dag.json",
+          "bytes": 26252,
+          "sha256": "507a36d34495f4d879d768cd9208f2e3165f00ca3c00150521cee85bf5af7a54"
+        },
+        "thumbnail": {
+          "url": "end-lap/thumbnail.png",
+          "width": 800,
+          "height": 600,
+          "bytes": 18720,
+          "sha256": "ac05241f145295add78bf3ec89c6c455c12fe12d3d0f7f4f14c1511ef938b13d"
+        },
+        "step": {
+          "url": "end-lap/step.zip",
+          "files": 2,
+          "bytes": 5178,
+          "sha256": "9abcdd480f69e02f575ba73f43ed91faf618392e40edb4429398f151cca6de1d"
+        }
+      }
+    },
+    {
+      "id": "finger-box",
+      "title": "Finger box",
+      "source": "github-io/.examples/finger-box.py",
+      "params": {},
+      "kernel": "replicad",
+      "kernelVersion": null,
+      "meshCacheKey": null,
+      "parts": 4,
+      "triangles": 368,
+      "artifacts": {
+        "mesh": {
+          "url": "finger-box/mesh.json",
+          "format": "kernel-json",
+          "bytes": 18990,
+          "sha256": "447d0e048e967edbd5c9f7c2c38d8726a2fc32f43d58b5cc31a017ae705f1993"
+        },
+        "glb": {
+          "url": "finger-box/model.glb",
+          "bytes": 16160,
+          "sha256": "3c4d7d518550728d686efbafdc5a355f5f551232e542d9b37ea09e26c2a536ee"
+        },
+        "dag": {
+          "url": "finger-box/dag.json",
+          "bytes": 64818,
+          "sha256": "d90c77791693d00fd5ec20fb485676ba8309c1827cd7c2b5bbc63ac7f4b40015"
+        },
+        "thumbnail": {
+          "url": "finger-box/thumbnail.png",
+          "width": 800,
+          "height": 600,
+          "bytes": 21722,
+          "sha256": "336bf6aa5660da7939021db1aefab2020fd97b14530dc18a06e56609e0f02fee"
+        },
+        "step": {
+          "url": "finger-box/step.zip",
+          "files": 4,
+          "bytes": 28841,
+          "sha256": "d5ac4390357972a784bbc6f298263dc8ea1561785f21f2b6cb72e5816bfa0aee"
+        }
+      }
+    },
+    {
+      "id": "miter-frame",
+      "title": "Miter frame",
+      "source": "github-io/.examples/miter-frame.py",
+      "params": {},
+      "kernel": "replicad",
+      "kernelVersion": null,
+      "meshCacheKey": null,
+      "parts": 4,
+      "triangles": 48,
+      "artifacts": {
+        "mesh": {
+          "url": "miter-frame/mesh.json",
+          "format": "kernel-json",
+          "bytes": 3352,
+          "sha256": "71b43206155e613986c8633f9f3358009c42f38a0f3d8b69eb5e3643a67bcfb6"
+        },
+        "glb": {
+          "url": "miter-frame/model.glb",
+          "bytes": 4372,
+          "sha256": "1b05016f03c2431d46c51836733f54513982363e6ea49ff7aae27b9a7b44ed2b"
+        },
+        "dag": {
+          "url": "miter-frame/dag.json",
+          "bytes": 47953,
+          "sha256": "d830c223980a7d5ff3e34ff4290d98e73e30ba3e5b3b56d4c76c7c2df845d534"
+        },
+        "thumbnail": {
+          "url": "miter-frame/thumbnail.png",
+          "width": 800,
+          "height": 600,
+          "bytes": 18237,
+          "sha256": "5780f3ddeb6b0da44394e6938e93fcc99771619e3014a4c29e4b1dffcc2061ba"
+        },
+        "step": {
+          "url": "miter-frame/step.zip",
+          "files": 4,
+          "bytes": 8240,
+          "sha256": "5dcc0f71ba505d7e9d4194d7bd010584d247516747e98e9df300c57ba998a57a"
+        }
+      }
+    },
+    {
+      "id": "mitered-butt",
+      "title": "Mitered butt",
+      "source": "github-io/.examples/mitered-butt.py",
+      "params": {},
+      "kernel": "replicad",
+      "kernelVersion": null,
+      "meshCacheKey": null,
+      "parts": 2,
+      "triangles": 32,
+      "artifacts": {
+        "mesh": {
+          "url": "mitered-butt/mesh.json",
+          "format": "kernel-json",
+          "bytes": 2508,
+          "sha256": "03e4bb51647797daa92ace6b2688d7a2c0b94e1b2f274f218125178ba59f9f95"
+        },
+        "glb": {
+          "url": "mitered-butt/model.glb",
+          "bytes": 3120,
+          "sha256": "994e3f345e08cbfdba70468efbf1063d50ced4024d448c96ad1456f2eee334f9"
+        },
+        "dag": {
+          "url": "mitered-butt/dag.json",
+          "bytes": 24346,
+          "sha256": "e127ec06e4b6459d1f981dc2eacaaacc1d1fd24c91b4a9c570303953b7dcb608"
+        },
+        "thumbnail": {
+          "url": "mitered-butt/thumbnail.png",
+          "width": 800,
+          "height": 600,
+          "bytes": 16512,
+          "sha256": "a5b2377a7d52efc28236e49d4876c3f49ea349a7f7b11f2feb124bda6ff550c9"
+        },
+        "step": {
+          "url": "mitered-butt/step.zip",
+          "files": 2,
+          "bytes": 4610,
+          "sha256": "1d94b45874e7b2e2d3464494670468e85bdea75856064ea009c975dd524a879b"
+        }
+      }
+    },
+    {
+      "id": "mortise-and-tenon",
+      "title": "Mortise and tenon",
+      "source": "github-io/.examples/mortise-and-tenon.py",
+      "params": {},
+      "kernel": "replicad",
+      "kernelVersion": null,
+      "meshCacheKey": null,
+      "parts": 2,
+      "triangles": 56,
+      "artifacts": {
+        "mesh": {
+          "url": "mortise-and-tenon/mesh.json",
+          "format": "kernel-json",
+          "bytes": 4164,
+          "sha256": "2cf5bdd4d13f423f0fbbf57c2ea4ce971388ee108b43b253730a3b30dce38773"
+        },
+        "glb": {
+          "url": "mortise-and-tenon/model.glb",
+          "bytes": 4332,
+          "sha256": "789ab24119ae22bedf7ae05119e89541af4052506bcaa96615ad3c01589aa8c3"
+        },
+        "dag": {
+          "url": "mortise-and-tenon/dag.json",
+          "bytes": 36711,
+          "sha256": "1a6288bebdff5d827aa0dfeb02af193d3eea5a95fee42865e211400b2292c12d"
+        },
+        "thumbnail": {
+          "url": "mortise-and-tenon/thumbnail.png",
+          "width": 800,
+          "height": 600,
+          "bytes": 17458,
+          "sha256": "8d4a1305469d5b80562bd78a6a6f06f8c7991aa1ec81469c82c45d8ed6c468db"
+        },
+        "step": {
+          "url": "mortise-and-tenon/step.zip",
+          "files": 2,
+          "bytes": 6356,
+          "sha256": "cf953262d175072dd2f7720db92a537feab21663269e0f1a202aac75e70810aa"
+        }
+      }
+    },
+    {
+      "id": "pocket-hole",
+      "title": "Pocket hole",
+      "source": "github-io/.examples/pocket-hole.py",
+      "params": {},
+      "kernel": "replicad",
+      "kernelVersion": null,
+      "meshCacheKey": null,
+      "parts": 2,
+      "triangles": 1064,
+      "artifacts": {
+        "mesh": {
+          "url": "pocket-hole/mesh.json",
+          "format": "kernel-json",
+          "bytes": 85138,
+          "sha256": "be016af07812c7b7b668c013ec2c6e39eefb4c1cf91ded7c4951706bca450b04"
+        },
+        "glb": {
+          "url": "pocket-hole/model.glb",
+          "bytes": 52692,
+          "sha256": "67bc4c5b424e4152025bb0c56c6439fdf39d88f456f9b1631ff6cead13fd6fef"
+        },
+        "dag": {
+          "url": "pocket-hole/dag.json",
+          "bytes": 32660,
+          "sha256": "f8b67510ab04c0cb85f460e733b485dc0e202d33600e42d3f18148e49f4c3542"
+        },
+        "thumbnail": {
+          "url": "pocket-hole/thumbnail.png",
+          "width": 800,
+          "height": 600,
+          "bytes": 16055,
+          "sha256": "b23e05c2ed6c5c1af4106125f9e0276fb02e54069b6f1edc77782d216cac1cb4"
+        },
+        "step": {
+          "url": "pocket-hole/step.zip",
+          "files": 2,
+          "bytes": 14080,
+          "sha256": "9f00e4b5f5bbbbbaea4884183f8e65f86d957492fd47a323a31e2aee0c642404"
+        }
+      }
+    },
+    {
+      "id": "rabbet",
+      "title": "Rabbet",
+      "source": "github-io/.examples/rabbet.py",
+      "params": {},
+      "kernel": "replicad",
+      "kernelVersion": null,
+      "meshCacheKey": null,
+      "parts": 2,
+      "triangles": 32,
+      "artifacts": {
+        "mesh": {
+          "url": "rabbet/mesh.json",
+          "format": "kernel-json",
+          "bytes": 2586,
+          "sha256": "c70b4e77c8e0f999cf1423900cc52933d7deb5d7ac4567e96d4e46bb87fe7561"
+        },
+        "glb": {
+          "url": "rabbet/model.glb",
+          "bytes": 3212,
+          "sha256": "29eacbeb5096bd599694bdc2e9b3213c33cd5e4b5fa864a2987103f9accf6952"
+        },
+        "dag": {
+          "url": "rabbet/dag.json",
+          "bytes": 24500,
+          "sha256": "4ada44f05bdb3a58f7adabc448ea02afa5a7e9b07c1e42ce86cca4cd4a339c5d"
+        },
+        "thumbnail": {
+          "url": "rabbet/thumbnail.png",
+          "width": 800,
+          "height": 600,
+          "bytes": 17682,
+          "sha256": "a6cfcd352df9611a0130c15fa267ab692d04f1137c372425c228864bf9c75df3"
+        },
+        "step": {
+          "url": "rabbet/step.zip",
+          "files": 2,
+          "bytes": 4615,
+          "sha256": "ce7152a5797bd4bfaa583a30581a030d173a56f61e90956ebc46dc910c5d4a52"
+        }
+      }
+    },
+    {
+      "id": "sliding-dovetail",
+      "title": "Sliding dovetail",
+      "source": "github-io/.examples/sliding-dovetail.py",
+      "params": {},
+      "kernel": "replicad",
+      "kernelVersion": null,
+      "meshCacheKey": null,
+      "parts": 2,
+      "triangles": 56,
+      "artifacts": {
+        "mesh": {
+          "url": "sliding-dovetail/mesh.json",
+          "format": "kernel-json",
+          "bytes": 3964,
+          "sha256": "9c441981256eb5f651efd193baa69bc839743ab4c2059eb1736d3e0a39ff7287"
+        },
+        "glb": {
+          "url": "sliding-dovetail/model.glb",
+          "bytes": 4352,
+          "sha256": "675ab842bd90dad3b4a482a396e829d1c8237820b8d2e2507834487fd8229746"
+        },
+        "dag": {
+          "url": "sliding-dovetail/dag.json",
+          "bytes": 30949,
+          "sha256": "50d7c0f270fe89300dbeeb4f77d89e09ea26d6d5da636f35ca64c3974812dea8"
+        },
+        "thumbnail": {
+          "url": "sliding-dovetail/thumbnail.png",
+          "width": 800,
+          "height": 600,
+          "bytes": 16648,
+          "sha256": "163416c77100dd05f8331e32a12fe1536a75d1cffa7165e1c0a18332508a7312"
+        },
+        "step": {
+          "url": "sliding-dovetail/step.zip",
+          "files": 2,
+          "bytes": 6233,
+          "sha256": "a7820742681b4e70633ec81c21b06307d604eaedf290e007f7e25aa87f957599"
+        }
+      }
+    },
+    {
+      "id": "table-corner",
+      "title": "Table corner",
+      "source": "github-io/.examples/table-corner.py",
+      "params": {},
+      "kernel": "replicad",
+      "kernelVersion": null,
+      "meshCacheKey": null,
+      "parts": 3,
+      "triangles": 100,
+      "artifacts": {
+        "mesh": {
+          "url": "table-corner/mesh.json",
+          "format": "kernel-json",
+          "bytes": 5559,
+          "sha256": "79ea43653f23afc15df1e415a82f31e91da7f8dfd708a1347297eabe6bc8d162"
+        },
+        "glb": {
+          "url": "table-corner/model.glb",
+          "bytes": 5572,
+          "sha256": "ac908f8c8c7d5c5a61e79a0049c00a2db15c173bd2e9a984d4a3a76d666db00d"
+        },
+        "dag": {
+          "url": "table-corner/dag.json",
+          "bytes": 42930,
+          "sha256": "3e22ea754ee0791c60e4ebe2299afe49a4062f4a122eb2658c90e17431c4bbcb"
+        },
+        "thumbnail": {
+          "url": "table-corner/thumbnail.png",
+          "width": 800,
+          "height": 600,
+          "bytes": 16732,
+          "sha256": "473a536e539e92fd123f9df8143dc43c9b2edc24fcb2294d7f65fabf8076c83b"
+        },
+        "step": {
+          "url": "table-corner/step.zip",
+          "files": 3,
+          "bytes": 10680,
+          "sha256": "71daa94e6e53839b43e3fbf66fb7ac43257aa78bf5ac1bbf4c2743ddf30254dd"
+        }
+      }
+    },
+    {
+      "id": "table-frame",
+      "title": "Table frame",
+      "source": "github-io/.examples/table-frame.py",
+      "params": {},
+      "kernel": "replicad",
+      "kernelVersion": null,
+      "meshCacheKey": null,
+      "parts": 9,
+      "triangles": 364,
+      "artifacts": {
+        "mesh": {
+          "url": "table-frame/mesh.json",
+          "format": "kernel-json",
+          "bytes": 19495,
+          "sha256": "7d7ddbd37ffbc527ed056194879de39bc97df01748c281069489e6730a4da019"
+        },
+        "glb": {
+          "url": "table-frame/model.glb",
+          "bytes": 18592,
+          "sha256": "3984b5f5df8c334fb02d9b29f0b8619b26a9a425758bbbc65d605a1f5e360d68"
+        },
+        "dag": {
+          "url": "table-frame/dag.json",
+          "bytes": 113998,
+          "sha256": "099d992ec1e6781ac3be4788b713c682b2ca969abc3e9e1dc33e6453e25b2be6"
+        },
+        "thumbnail": {
+          "url": "table-frame/thumbnail.png",
+          "width": 800,
+          "height": 600,
+          "bytes": 22133,
+          "sha256": "9df1325f4b02e1ae519a28e4829a86cabd1da4ea11d0092c5b6c4341cea2a1ab"
+        },
+        "step": {
+          "url": "table-frame/step.zip",
+          "files": 9,
+          "bytes": 36519,
+          "sha256": "1825afa7342bc0beb676814d0f13bddf6e79dc2d737bc9e09ea964b02375be60"
+        }
+      }
+    },
+    {
+      "id": "through-dovetail",
+      "title": "Through dovetail",
+      "source": "github-io/.examples/through-dovetail.py",
+      "params": {},
+      "kernel": "replicad",
+      "kernelVersion": null,
+      "meshCacheKey": null,
+      "parts": 2,
+      "triangles": 120,
+      "artifacts": {
+        "mesh": {
+          "url": "through-dovetail/mesh.json",
+          "format": "kernel-json",
+          "bytes": 8097,
+          "sha256": "4fce261aa71ece969f5bf642074476301145f00c0aebdc57083e9b8c1690ec43"
+        },
+        "glb": {
+          "url": "through-dovetail/model.glb",
+          "bytes": 7316,
+          "sha256": "91c36f338369785d42677c6a4707de5c5756fec3e78453c581955f293af9e4b2"
+        },
+        "dag": {
+          "url": "through-dovetail/dag.json",
+          "bytes": 41758,
+          "sha256": "84b99e83b762784d53425909cdc44c7f9297e852d49292231e527815a5ba51af"
+        },
+        "thumbnail": {
+          "url": "through-dovetail/thumbnail.png",
+          "width": 800,
+          "height": 600,
+          "bytes": 20328,
+          "sha256": "ddc123ada765de955c9e67b9f109b9fd681f61a34f6f61f199c40c16fd1c6f7f"
+        },
+        "step": {
+          "url": "through-dovetail/step.zip",
+          "files": 2,
+          "bytes": 10475,
+          "sha256": "5f4c7a13bcdc39844897904cba6d2a9cb76f8ab80e23ddd34e1e5b04f82f6570"
+        }
+      }
+    },
+    {
+      "id": "tongue-and-groove",
+      "title": "Tongue and groove",
+      "source": "github-io/.examples/tongue-and-groove.py",
+      "params": {},
+      "kernel": "replicad",
+      "kernelVersion": null,
+      "meshCacheKey": null,
+      "parts": 2,
+      "triangles": 56,
+      "artifacts": {
+        "mesh": {
+          "url": "tongue-and-groove/mesh.json",
+          "format": "kernel-json",
+          "bytes": 3924,
+          "sha256": "dd7beaaace6861b33a01fea3c49721588391d3fc62c600c6f4dec929fc7607d1"
+        },
+        "glb": {
+          "url": "tongue-and-groove/model.glb",
+          "bytes": 4352,
+          "sha256": "1002bdd3d207e57cd78a1afe984d0e65d1c0f884d06379ba0ca71a3278c5d5e7"
+        },
+        "dag": {
+          "url": "tongue-and-groove/dag.json",
+          "bytes": 34014,
+          "sha256": "3f734af3f8bab09c9780b4969a1fcedb2ee4b43450968fa46be9db6cdd679419"
+        },
+        "thumbnail": {
+          "url": "tongue-and-groove/thumbnail.png",
+          "width": 800,
+          "height": 600,
+          "bytes": 16585,
+          "sha256": "f0267ffe638da0ba7c8a6b9da5a2154edad4cf5974d25a9220e791e02f4c7adf"
+        },
+        "step": {
+          "url": "tongue-and-groove/step.zip",
+          "files": 2,
+          "bytes": 6120,
+          "sha256": "1512702e069f63835321f798b2c2a635570d18b0ee891dfc8aac348f3251a5c9"
+        }
+      }
+    }
+  ]
+}
