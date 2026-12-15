@@ -9,11 +9,22 @@ import {
 import {
   CadbuildrProvider,
   CadbuildrViewer,
-  getPartKey,
   type SerializedMeshPayload,
 } from "@cadbuildr/sdk-react";
 
+import { BuiltViewer } from "./BuiltViewer";
 import { resolveKernelApiBaseUrl } from "./kernelApiEnv";
+import {
+  FOUNDATION_WHEEL_URL,
+  KEYLESS_TOKEN,
+  ON_CADBUILDR_SITE,
+  builtFileUrl,
+  keylessFetch,
+  loadBuiltManifest,
+  loadBuiltMesh,
+  siteUrl,
+  type BuiltManifest,
+} from "./site";
 import { LOCAL_WHEELS_URL_SEGMENT, WOODWORKING_WHEEL_FILE } from "./wheels";
 import examplesManifest from "./examples.json";
 import "./styles.css";
@@ -49,22 +60,15 @@ const FOUNDATION_DAG_UTILS_PATH = `${FOUNDATION_IMPORT_PATH}.dag_utils`;
 const WOODWORKING_IMPORT_PATH = "cadbuildr.woodworking";
 
 function localWheelUrl(fileName: string): string {
-  return new URL(
-    `${LOCAL_WHEELS_URL_SEGMENT}/${fileName}`,
-    window.location.origin + import.meta.env.BASE_URL
-  ).href;
+  return siteUrl(`${LOCAL_WHEELS_URL_SEGMENT}/${fileName}`);
 }
 
-/** Published foundation release the demo runs on (installed from PyPI).
- *  NEVER bundle a locally-built foundation wheel here: publish foundation
- *  first, then depend on the release — see guidelines/building-on-foundation. */
-const FOUNDATION_PYPI_VERSION = "==0.2.13";
-
-/** Optional local override (foundation development only): a wheel URL via
- *  VITE_FOUNDATION_WHEEL_URL. Unset (the default) means PyPI. */
-function resolveFoundationWheelOverride(): string | null {
+/** The Foundation wheel the in-browser path installs: the released wasm
+ *  wheel (see site.ts). VITE_FOUNDATION_WHEEL_URL overrides it, for work on
+ *  Foundation itself only; never ship a site with a locally-built wheel. */
+function resolveFoundationWheelUrl(): string {
   const fromEnv = (import.meta.env.VITE_FOUNDATION_WHEEL_URL as string | undefined)?.trim();
-  return fromEnv || null;
+  return fromEnv || FOUNDATION_WHEEL_URL;
 }
 
 function resolveWoodworkingWheelUrl(): string {
@@ -148,8 +152,15 @@ function App() {
   const [runtimeReady, setRuntimeReady] = React.useState(false);
   const [showCode, setShowCode] = React.useState(false);
   const [xray, setXray] = React.useState(false);
-  const [meshPayload, setMeshPayload] = React.useState<SerializedMeshPayload | null>(null);
-  const [hiddenParts, setHiddenParts] = React.useState<string[]>([]);
+  // The examples built when the site was published: undefined until the page
+  // knows, null when this copy of the site has none.
+  const [built, setBuilt] = React.useState<BuiltManifest | null | undefined>(undefined);
+  const [builtMesh, setBuiltMesh] = React.useState<{
+    id: string;
+    mesh: SerializedMeshPayload;
+  } | null>(null);
+  // Python is only downloaded once an example has to run in the browser.
+  const [runtimeWanted, setRuntimeWanted] = React.useState(false);
   const pyodideRef = React.useRef<PyodideLike | null>(null);
   const runCounterRef = React.useRef(0);
   const viewerRef = React.useRef<HTMLDivElement | null>(null);
@@ -161,22 +172,65 @@ function App() {
   const sessionToken = (
     import.meta.env.VITE_CADBUILDR_SESSION_TOKEN as string | undefined
   )?.trim();
-  const viewerConfigured = Boolean(keyId || sessionToken);
+  // On its own CADbuildr site the page needs no key.
+  const viewerConfigured = Boolean(keyId || sessionToken) || ON_CADBUILDR_SITE;
+  const viewerAuth = sessionToken
+    ? { sessionToken }
+    : keyId && !ON_CADBUILDR_SITE
+      ? { keyId }
+      : { sessionToken: KEYLESS_TOKEN, fetchImpl: keylessFetch };
+
+  const builtEntry = React.useMemo(
+    () => (built && activeId ? built.entries.find((entry) => entry.id === activeId) ?? null : null),
+    [built, activeId]
+  );
 
   React.useEffect(() => {
+    let cancelled = false;
+    void loadBuiltManifest().then((manifest) => {
+      if (!cancelled) setBuilt(manifest);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  React.useEffect(() => {
+    if (!builtEntry) return;
+    let cancelled = false;
+    loadBuiltMesh(builtEntry)
+      .then((mesh) => {
+        if (!cancelled) setBuiltMesh({ id: builtEntry.id, mesh });
+      })
+      .catch((loadError) => {
+        if (cancelled) return;
+        // Without its built mesh the example runs in the browser instead.
+        demoError("built mesh failed to load", loadError);
+        setBuilt((current) =>
+          current
+            ? { ...current, entries: current.entries.filter((entry) => entry.id !== builtEntry.id) }
+            : current
+        );
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [builtEntry]);
+
+  React.useEffect(() => {
+    if (activeExample && built !== undefined && !builtEntry) setRuntimeWanted(true);
+  }, [activeExample, built, builtEntry]);
+
+  React.useEffect(() => {
+    if (!runtimeWanted) return;
     let cancelled = false;
 
     async function bootstrapRuntime() {
       try {
         demoLog("bootstrap: initializing Pyodide runtime");
-        const wheelOverride = resolveFoundationWheelOverride();
         const pyodide = await initializeCadPyodideRuntime({
-          packages: wheelOverride
-            ? { foundation: "*", foundationPackageName: wheelOverride }
-            : {
-                foundation: FOUNDATION_PYPI_VERSION,
-                foundationPackageName: "cadbuildr-foundation",
-              },
+          // The runtime installs `<name><version>`; a wheel URL with "*" installs that wheel.
+          packages: { foundation: "*", foundationPackageName: resolveFoundationWheelUrl() },
           foundationImportPath: FOUNDATION_IMPORT_PATH,
         });
         if (cancelled) {
@@ -194,7 +248,7 @@ function App() {
         pyodideRef.current = pyodide;
         setRuntimeReady(true);
         demoLog("bootstrap: ready", {
-          foundation: resolveFoundationWheelOverride() ?? `pypi ${FOUNDATION_PYPI_VERSION}`,
+          foundation: resolveFoundationWheelUrl(),
           woodworkingWheel: resolveWoodworkingWheelUrl(),
           kernelApiBaseUrl,
         });
@@ -212,10 +266,11 @@ function App() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [runtimeWanted]);
 
   React.useEffect(() => {
-    if (!activeExample) {
+    // A built example is drawn from its file; nothing to run.
+    if (!activeExample || built === undefined || builtEntry) {
       return;
     }
     if (!runtimeReady || !pyodideRef.current) {
@@ -259,11 +314,10 @@ function App() {
     return () => {
       cancelled = true;
     };
-  }, [activeExample, activeId, runtimeReady]);
+  }, [activeExample, activeId, runtimeReady, built, builtEntry]);
 
   const selectExample = (id: string) => {
     setActiveId(id);
-    setHiddenParts([]);
     // The viewer lives right under the header — bring it into view.
     requestAnimationFrame(() => {
       viewerRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -274,28 +328,11 @@ function App() {
     setActiveId(null);
     setDag(null);
     setError(null);
-    setMeshPayload(null);
-    setHiddenParts([]);
   };
 
-  const toggleHidden = (key: string) => {
-    setHiddenParts((prev) =>
-      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
-    );
-  };
 
-  const partEntries = React.useMemo(() => {
-    const instances = meshPayload?.partInstances ?? [];
-    return instances.map((instance, index) => {
-      const storeEntry = meshPayload?.store?.[instance.hash];
-      return {
-        key: getPartKey(instance, index),
-        label: instance.name || instance.path || `part ${index + 1}`,
-        color: instance.color ?? storeEntry?.data?.color,
-      };
-    });
-  }, [meshPayload]);
 
+  const shownBuilt = builtEntry && builtMesh?.id === builtEntry.id ? builtMesh.mesh : null;
   const busy = activeExample && !dag && !error;
 
   return (
@@ -348,21 +385,47 @@ function App() {
                 <pre>{error}</pre>
               </div>
             ) : null}
-            {!runtimeReady && !error ? (
+            {runtimeWanted && !builtEntry && !runtimeReady && !error ? (
               <div className="viewer-overlay" role="status">
                 <span>Warming up the Python runtime…</span>
               </div>
             ) : null}
-            {runtimeReady && busy ? (
+            {(builtEntry ? !shownBuilt : built === undefined || (runtimeReady && busy)) && !error ? (
               <div className="viewer-overlay" role="status">
                 <span>Cutting the joinery…</span>
               </div>
             ) : null}
-            {viewerConfigured ? (
+            {builtEntry || built === undefined ? (
+              shownBuilt && builtEntry ? (
+                <>
+                  <BuiltViewer
+                    modelKey={builtEntry.id}
+                    meshPayload={shownBuilt}
+                    background={SCENE_BG}
+                    cameraPosition={[420, 320, 420]}
+                    fov={40}
+                    xray={xray}
+                    meshPosition={MESH_SCENE_POSITION}
+                    meshRotation={CAD_Z_UP_TO_Y_UP}
+                  />
+                  <nav className="built-downloads" aria-label="Download this model">
+                    {builtEntry.artifacts.step ? (
+                      <a href={builtFileUrl(builtEntry.artifacts.step)} download>
+                        STEP
+                      </a>
+                    ) : null}
+                    {builtEntry.artifacts.glb ? (
+                      <a href={builtFileUrl(builtEntry.artifacts.glb)} download>
+                        GLB
+                      </a>
+                    ) : null}
+                  </nav>
+                </>
+              ) : null
+            ) : viewerConfigured ? (
               <CadbuildrProvider
                 baseUrl={kernelApiBaseUrl}
-                keyId={keyId}
-                sessionToken={sessionToken}
+                {...viewerAuth}
                 projectKey="woodworking"
               >
                 <CadbuildrViewer
@@ -372,8 +435,8 @@ function App() {
                   fov={40}
                   xray={xray}
                   autoFit
-                  hiddenParts={hiddenParts}
-                  onMeshPayload={setMeshPayload}
+                  showTree
+                  treeTitle="Parts"
                   meshPosition={MESH_SCENE_POSITION}
                   meshRotation={CAD_Z_UP_TO_Y_UP}
                   onRender={(meta) => {
@@ -395,37 +458,6 @@ function App() {
                 </pre>
               </div>
             )}
-            {partEntries.length > 0 ? (
-              <aside className="parts-panel">
-                <h3>Parts</h3>
-                <ul>
-                  {partEntries.map((part) => {
-                    const hidden = hiddenParts.includes(part.key);
-                    return (
-                      <li key={part.key}>
-                        <button
-                          type="button"
-                          className={`parts-row ${hidden ? "hidden" : ""}`}
-                          onClick={() => toggleHidden(part.key)}
-                          title={hidden ? "Show part" : "Hide part"}
-                        >
-                          <span
-                            className="parts-swatch"
-                            style={{
-                              background: part.color
-                                ? `rgb(${part.color.map((c) => Math.round(c * 255)).join(",")})`
-                                : "#a8b0c0",
-                            }}
-                          />
-                          <span className="parts-name">{part.label}</span>
-                          <span className="parts-eye">{hidden ? "○" : "●"}</span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </aside>
-            ) : null}
           </div>
 
           {showCode ? <pre className="viewer-card-code">{activeExample.python}</pre> : null}
@@ -448,14 +480,14 @@ function App() {
           rel="noreferrer"
         >
           <img
-            src={`${import.meta.env.BASE_URL}cadbuildr-logo.svg`}
+            src={siteUrl("cadbuildr-logo.svg")}
             alt="CADbuildr"
             width={22}
             height={22}
           />
           <span>Powered by CADbuildr</span>
         </a>
-        {!runtimeReady && !error ? <span> — loading Python runtime…</span> : null}
+        {runtimeWanted && !runtimeReady && !error ? <span> — loading Python runtime…</span> : null}
       </footer>
     </div>
   );
