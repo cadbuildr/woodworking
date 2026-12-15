@@ -29,6 +29,13 @@ dev = [
 [tool.cadbuildr.dependencies]
 cadbuildr-foundation = "^0.3.0"
 
+# The demo site: github-io/ is built and its files are pushed to the gh-pages
+# branch (github-io/README.md), which the CADbuildr site host publishes at
+# https://cadbuildr--woodworking.cadbuildr.io
+[tool.cadbuildr.project.site]
+dir = "."
+branch = "gh-pages"
+
 [tool.hatch.build.targets.wheel]
 packages = [
     "cadbuildr",

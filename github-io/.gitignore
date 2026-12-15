@@ -1,1 +1,3 @@
 public/local-wheels/*.whl
+public/cadbuildr/
+.examples/

@@ -309,85 +309,6 @@ code {
   word-break: break-word;
 }
 
-.parts-panel {
-  position: absolute;
-  left: 14px;
-  top: 14px;
-  z-index: 3;
-  background: rgba(250, 250, 247, 0.92);
-  border: 1px solid var(--hairline);
-  padding: 10px 12px;
-  min-width: 150px;
-  backdrop-filter: blur(2px);
-}
-
-.parts-panel h3 {
-  font-family: Georgia, "Times New Roman", serif;
-  font-weight: 400;
-  font-size: 11px;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  margin: 0 0 8px;
-}
-
-.parts-panel ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.parts-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  border: none;
-  background: transparent;
-  font: inherit;
-  font-size: 12.5px;
-  color: var(--ink);
-  padding: 4px 6px;
-  cursor: pointer;
-  border-radius: 4px;
-  text-align: left;
-}
-
-.parts-row:hover {
-  background: var(--paper-hover);
-}
-
-.parts-row.hidden {
-  color: #a9a9a2;
-}
-
-.parts-row.hidden .parts-swatch {
-  opacity: 0.35;
-}
-
-.parts-swatch {
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-  border: 1px solid rgba(26, 26, 26, 0.25);
-  flex-shrink: 0;
-}
-
-.parts-name {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 150px;
-}
-
-.parts-eye {
-  font-size: 10px;
-  color: var(--ink-soft);
-}
 
 .viewer-card-code {
   margin: 0;
@@ -411,4 +332,29 @@ code {
   .viewer-card-stage {
     min-height: 300px;
   }
+}
+
+/* Downloads of an example that was built when the site was published. */
+.built-downloads {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 3;
+  display: flex;
+  gap: 8px;
+}
+
+.built-downloads a {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: rgba(250, 250, 247, 0.92);
+  border: 1px solid var(--hairline);
+  padding: 5px 10px;
+  text-decoration: none;
+}
+
+.built-downloads a:hover {
+  background: var(--paper-hover);
 }

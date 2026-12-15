@@ -1,35 +1,61 @@
-# JOINERY — wood joints demo (Vite + R3F + Pyodide)
+# JOINERY: the wood joints demo
 
-Static browser demo of the `cadbuildr.woodworking` library: pick a
-joint or a whole assembly, the Python runs in Pyodide, and the CADbuildr
-kernel renders the cut + placed boards. Live at
-https://cadbuildr.github.io/woodworking/
+A static page for the `cadbuildr.woodworking` library: pick a joint or a whole
+assembly and look at it in 3D, hide parts, see through it, read its code,
+download it as STEP or GLB. Live at
+<https://cadbuildr--woodworking.cadbuildr.io> and
+<https://cadbuildr.github.io/woodworking/>.
+
+The examples are the snippets in `src/examples.json`. The Python test suite
+(`tests/test_demo_examples.py`) runs every snippet, so a broken one fails CI
+before it breaks the page.
+
+## How a model gets on the page
+
+1. **Built when the site is published.** The CADbuildr CLI runs every example
+   and writes, per example, a mesh, a GLB, a STEP zip and a thumbnail, plus a
+   `manifest.json` that lists them. The page reads `cadbuildr/manifest.json`
+   and draws `cadbuildr/<id>/mesh.json`: no Python download, no kernel call.
+
+2. **In the browser, for an example with no built mesh.** The page starts
+   Pyodide, installs Foundation (its wasm wheel, see `src/site.ts`) and this
+   repo's `cadbuildr-woodworking` wheel from `public/local-wheels/`, runs the
+   snippet and asks the CADbuildr kernel API for the mesh. On the project's
+   own site (`cadbuildr--woodworking.cadbuildr.io`) that needs no key; on
+   GitHub Pages it uses the publishable key in `.env.production`. Examples
+   that need `cadbuildr-stdlib` (pocket screws, the base cabinet) only work
+   from a built mesh: the page does not install it.
 
 ## Develop
 
 ```bash
 cd github-io
-pnpm install
-pnpm run dev
+npm install
+npm run sync-wheels   # builds ../dist/*.whl and copies it into public/local-wheels/
+npm run dev           # http://localhost:3008
 ```
 
-At runtime the page installs `cadbuildr-foundation` **from PyPI** (pinned in
-`src/main.tsx`) and loads this repo's own `cadbuildr-woodworking`
-wheel from `public/local-wheels/` (`pnpm run sync-wheels` builds and copies
-it). Never bundle a locally-built foundation wheel — release foundation to
-PyPI first, then bump the pin. `VITE_FOUNDATION_WHEEL_URL` exists only as a
-dev override while hacking on foundation itself.
+Viewer auth for the in-browser path on localhost (see `.env.example`):
+`VITE_CADBUILDR_KEY_ID` or `VITE_CADBUILDR_SESSION_TOKEN`.
+`VITE_FOUNDATION_WHEEL_URL` overrides the Foundation wheel, for work on
+Foundation itself only.
 
-Viewer auth (see `.env.example`): set `VITE_CADBUILDR_KEY_ID` (publishable
-partner key, origin-checked) or `VITE_CADBUILDR_SESSION_TOKEN`.
+## Publish
 
-## Deploy (GitHub Pages)
+From the repository root, in an environment that has this package and
+`cadbuildr-stdlib` installed, with the CADbuildr CLI (`cadbuildr-cli[mcp]`,
+then `cadbuildr mcp --install-browser` once):
 
 ```bash
-VITE_APP_BASE_PATH=/woodworking/ pnpm run build
-# publish dist/ to the gh-pages branch
+cd github-io
+npm ci
+npm run sync-wheels
+npm run examples                # src/examples.json -> .examples/<id>.py
+(cd .. && cadbuildr artifact build github-io/.examples/*.py -o github-io/public/cadbuildr)
+npm run build                   # -> dist/
 ```
 
-The example snippets live in `src/examples.json`; the Python test suite
-(`tests/test_demo_examples.py`) executes every snippet verbatim, so a broken
-demo snippet fails CI before it breaks the page.
+Then commit the content of `dist/` to the `gh-pages` branch. GitHub Pages
+serves that branch, and the CADbuildr site host publishes it
+(`[tool.cadbuildr.project.site]` in `../pyproject.toml`). URLs in the build
+are relative, so the same files work at a domain root and under a path.
