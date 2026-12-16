@@ -7,3 +7,6 @@ __pycache__/
 .env.local
 *.whl
 !github-io/public/local-wheels/*.whl
+
+# CADbuildr Prototype app: per-folder Python environment
+.cadbuildr_code/
