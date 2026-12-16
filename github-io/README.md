@@ -42,9 +42,15 @@ Foundation itself only.
 
 ## Publish
 
-From the repository root, in an environment that has this package and
-`cadbuildr-stdlib` installed, with the CADbuildr CLI (`cadbuildr-cli[mcp]`,
-then `cadbuildr mcp --install-browser` once):
+A push to `main` publishes the site: `.github/workflows/site.yml` builds the
+wheel, the examples' files and the page, and commits `dist/` to the `gh-pages`
+branch. GitHub Pages serves that branch, and the CADbuildr site host publishes
+it (`[tool.cadbuildr.project.site]` in `../pyproject.toml`). URLs in the build
+are relative, so the same files work at a domain root and under a path.
+
+The same build by hand, from the repository root, in an environment that has
+this package and `cadbuildr-stdlib` installed, with the CADbuildr CLI
+(`cadbuildr-cli[mcp]`, then `cadbuildr mcp --install-browser` once):
 
 ```bash
 cd github-io
@@ -54,8 +60,3 @@ npm run examples                # src/examples.json -> .examples/<id>.py
 (cd .. && cadbuildr artifact build github-io/.examples/*.py -o github-io/public/cadbuildr)
 npm run build                   # -> dist/
 ```
-
-Then commit the content of `dist/` to the `gh-pages` branch. GitHub Pages
-serves that branch, and the CADbuildr site host publishes it
-(`[tool.cadbuildr.project.site]` in `../pyproject.toml`). URLs in the build
-are relative, so the same files work at a domain root and under a path.
