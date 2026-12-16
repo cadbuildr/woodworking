@@ -1,10 +1,10 @@
 {
   "version": 1,
   "project": "cadbuildr/woodworking",
-  "commit": "7e4f43877ee4de1ff465bbbd7c35731cd58d48a0",
-  "builtAt": "2026-12-15T21:59:21Z",
+  "commit": "b606275053e55a3809c1287dc4e889aa117bce96",
+  "builtAt": "2026-12-16T03:00:19Z",
   "foundation": "0.4.2",
-  "renderer": "67147efb8c40",
+  "renderer": "d41db9e1cc78",
   "default": "base-cabinet",
   "entries": [
     {
@@ -12,9 +12,9 @@
       "title": "Base cabinet",
       "source": "github-io/.examples/base-cabinet.py",
       "params": {},
-      "kernel": "replicad",
-      "kernelVersion": null,
-      "meshCacheKey": null,
+      "kernel": "ironstream",
+      "kernelVersion": "0.1.0",
+      "meshCacheKey": "v2:44a3acbb90423611e7d35ec827d18f2b31e1d25a65dd15ea7f2b00f47b348737",
       "parts": 35,
       "triangles": 104324,
       "artifacts": {
@@ -31,15 +31,15 @@
         },
         "dag": {
           "url": "base-cabinet/dag.json",
-          "bytes": 648035,
-          "sha256": "521d5fd47acde9d878f1c34e3b8b429169530483f8dc60dfdae31aec4fcd1277"
+          "bytes": 647388,
+          "sha256": "d33b89475bb159cce742c5f0f52fb3f421c07558171a78de36af35f96d2ac8dd"
         },
         "thumbnail": {
           "url": "base-cabinet/thumbnail.png",
           "width": 800,
           "height": 600,
-          "bytes": 25839,
-          "sha256": "f8a74f09111ad632eda7ab9fee8f1130546fa0c18fb8a7eb49bab7f591903997"
+          "bytes": 25968,
+          "sha256": "2169abd9a03987ceb7622d5c8f14cbe7b934607a99c2e64ac09982f12852a0b8"
         },
         "step": {
           "url": "base-cabinet/step.zip",
@@ -54,9 +54,9 @@
       "title": "Bed frame",
       "source": "github-io/.examples/bed-frame.py",
       "params": {},
-      "kernel": "replicad",
-      "kernelVersion": null,
-      "meshCacheKey": null,
+      "kernel": "ironstream",
+      "kernelVersion": "0.1.0",
+      "meshCacheKey": "v2:1fa830ce1ab404278d90a483e30a58e580ef954f32a86d200770ec8c614fa87c",
       "parts": 28,
       "triangles": 656,
       "artifacts": {
@@ -73,15 +73,15 @@
         },
         "dag": {
           "url": "bed-frame/dag.json",
-          "bytes": 243485,
-          "sha256": "478085650acc8368f5169d9eca98293ead8f9ad3443f08d77f6a46d1dcf27240"
+          "bytes": 242906,
+          "sha256": "fa3b607dac0b7b9f0ea7ec73560df65ca44bc706237144080229ce93741ffd33"
         },
         "thumbnail": {
           "url": "bed-frame/thumbnail.png",
           "width": 800,
           "height": 600,
-          "bytes": 59875,
-          "sha256": "0601936f23925643477455a3a412f9ad18c033a47be2220a89a041938c55563d"
+          "bytes": 60850,
+          "sha256": "def38f38aaa5b95c1af543ab0e2369c52d0b45e8840acb7506c9f19e4b6d1ae5"
         },
         "step": {
           "url": "bed-frame/step.zip",
@@ -96,9 +96,9 @@
       "title": "Bookshelf",
       "source": "github-io/.examples/bookshelf.py",
       "params": {},
-      "kernel": "replicad",
-      "kernelVersion": null,
-      "meshCacheKey": null,
+      "kernel": "ironstream",
+      "kernelVersion": "0.1.0",
+      "meshCacheKey": "v2:f6332a463d60c718f88eda991f5aede6d581bf2ca0e3dee476a9ad8601a2b6b3",
       "parts": 6,
       "triangles": 200,
       "artifacts": {
@@ -115,15 +115,15 @@
         },
         "dag": {
           "url": "bookshelf/dag.json",
-          "bytes": 67996,
-          "sha256": "12eb5faf35fb3dae3f368dddc42e1ecc6d638a3366a84355d4b7d221218d431b"
+          "bytes": 67795,
+          "sha256": "fde64a63263cb3296cb8fbf206bcc26b26730090b527254f652e11d1dc463c3b"
         },
         "thumbnail": {
           "url": "bookshelf/thumbnail.png",
           "width": 800,
           "height": 600,
-          "bytes": 20026,
-          "sha256": "d18aab901a7f8191bf51fb6c192dadd08f1e6905b55e2c3dc508a4108f070ea8"
+          "bytes": 20018,
+          "sha256": "4cdf18e179736a297c9735aefec22273d9b3cb1e88293758733340ba124a65b2"
         },
         "step": {
           "url": "bookshelf/step.zip",
@@ -138,9 +138,9 @@
       "title": "Box joint",
       "source": "github-io/.examples/box-joint.py",
       "params": {},
-      "kernel": "replicad",
-      "kernelVersion": null,
-      "meshCacheKey": null,
+      "kernel": "ironstream",
+      "kernelVersion": "0.1.0",
+      "meshCacheKey": "v2:35332ae6f5f35b9c6b0ae30e582d8ed3b019419556b89a4c05d59c0a4c5b1d7f",
       "parts": 2,
       "triangles": 120,
       "artifacts": {
@@ -157,15 +157,15 @@
         },
         "dag": {
           "url": "box-joint/dag.json",
-          "bytes": 43693,
-          "sha256": "3e30de1ccbf9249d78cb6497bfe5c3de2e1b091a250708b7d55d61e05a5f2d23"
+          "bytes": 43577,
+          "sha256": "23ef07c0910b2efcbbe59665af1bbce0ca4579a72e2cbb9ebc8212ba7bf62c02"
         },
         "thumbnail": {
           "url": "box-joint/thumbnail.png",
           "width": 800,
           "height": 600,
-          "bytes": 19060,
-          "sha256": "46af28d9d001c028a1adb8ff107bbbccc538386186fabf3c6b4dfeadad283bcd"
+          "bytes": 19313,
+          "sha256": "a6235065a6405b2f27c90bf75600cb99061aa83209074bf2834085c2e8b7ed6e"
         },
         "step": {
           "url": "box-joint/step.zip",
@@ -180,9 +180,9 @@
       "title": "Butt",
       "source": "github-io/.examples/butt.py",
       "params": {},
-      "kernel": "replicad",
-      "kernelVersion": null,
-      "meshCacheKey": null,
+      "kernel": "ironstream",
+      "kernelVersion": "0.1.0",
+      "meshCacheKey": "v2:85ac4192d70c3370c96e7463cc9dac61a81145df796d89c1560836d5ba7d6c85",
       "parts": 2,
       "triangles": 24,
       "artifacts": {
@@ -199,15 +199,15 @@
         },
         "dag": {
           "url": "butt/dag.json",
-          "bytes": 19674,
-          "sha256": "8d8fe4e1489663d6e228732747c333e9e0012c9598b636b6aa6784e7b82e371d"
+          "bytes": 19558,
+          "sha256": "73e4060da42164b9fdf0ed1795123ba182ac774062b32bb3dead368455afb830"
         },
         "thumbnail": {
           "url": "butt/thumbnail.png",
           "width": 800,
           "height": 600,
-          "bytes": 17787,
-          "sha256": "0c83ffb30a20b82ab88d8aadb5ceefe842aa116fb4d4b34744b635f428a35578"
+          "bytes": 17865,
+          "sha256": "f7fab5136bfbb76bbbba8012636321664c03d435070fa3615f65bad0406ee18d"
         },
         "step": {
           "url": "butt/step.zip",
@@ -222,9 +222,9 @@
       "title": "Cross lap",
       "source": "github-io/.examples/cross-lap.py",
       "params": {},
-      "kernel": "replicad",
-      "kernelVersion": null,
-      "meshCacheKey": null,
+      "kernel": "ironstream",
+      "kernelVersion": "0.1.0",
+      "meshCacheKey": "v2:557306e6b29b3f064bdfd99b51268ece14616699f68b639b8c07a01e2d164f8e",
       "parts": 2,
       "triangles": 56,
       "artifacts": {
@@ -241,15 +241,15 @@
         },
         "dag": {
           "url": "cross-lap/dag.json",
-          "bytes": 27070,
-          "sha256": "04ce0e9b345c8fa13f99b266a95791ce4f4168b103aaa7bcb75504e832e8b931"
+          "bytes": 26954,
+          "sha256": "cc857e07b7d082b4fd9c694ad19476b663bc3f000f1aeddc1a14689508a44f7a"
         },
         "thumbnail": {
           "url": "cross-lap/thumbnail.png",
           "width": 800,
           "height": 600,
-          "bytes": 19099,
-          "sha256": "648f6ec48d7a1ad66663091ad20b16d9da638a446e020572743e9094a6753ee6"
+          "bytes": 19161,
+          "sha256": "25f3db9ddb3fc8a10f127df4210885b6e90f159af8f18e80fcc8d996a06c14bd"
         },
         "step": {
           "url": "cross-lap/step.zip",
@@ -264,9 +264,9 @@
       "title": "Dado",
       "source": "github-io/.examples/dado.py",
       "params": {},
-      "kernel": "replicad",
-      "kernelVersion": null,
-      "meshCacheKey": null,
+      "kernel": "ironstream",
+      "kernelVersion": "0.1.0",
+      "meshCacheKey": "v2:7f7dec1979181a6febb97c5b5677c8ed4f90eafb329ddbbeaca77203bacd6e0f",
       "parts": 2,
       "triangles": 40,
       "artifacts": {
@@ -283,15 +283,15 @@
         },
         "dag": {
           "url": "dado/dag.json",
-          "bytes": 24603,
-          "sha256": "f0e63bcd9b5944842db7165786c8fc6b4b4caa65dcda56383d7c4c8fbe167d5d"
+          "bytes": 24487,
+          "sha256": "e9be3eb944bf2731cbda05dbeb0cd79c6f57c9954b7a1667c0d085d62a369303"
         },
         "thumbnail": {
           "url": "dado/thumbnail.png",
           "width": 800,
           "height": 600,
-          "bytes": 19399,
-          "sha256": "2afef37333aa67932cfcf64d515d68424dbd0cb981baf01ca5635ce305dbdb10"
+          "bytes": 19357,
+          "sha256": "59668bb01c6e903857104cd90222219c9d32d9c361d2291975640cc73f8734d9"
         },
         "step": {
           "url": "dado/step.zip",
@@ -306,9 +306,9 @@
       "title": "Doweled butt",
       "source": "github-io/.examples/doweled-butt.py",
       "params": {},
-      "kernel": "replicad",
-      "kernelVersion": null,
-      "meshCacheKey": null,
+      "kernel": "ironstream",
+      "kernelVersion": "0.1.0",
+      "meshCacheKey": "v2:27fe8091f1956c8d6c7e55349cb71ee2cfa1079ac7ccf017972e219906557deb",
       "parts": 4,
       "triangles": 1552,
       "artifacts": {
@@ -325,15 +325,15 @@
         },
         "dag": {
           "url": "doweled-butt/dag.json",
-          "bytes": 39102,
-          "sha256": "b9061f6f947b3d49bb60ad1f47509c1d59bbfd8d8f6b7af038a5c6fdb6f2cb0e"
+          "bytes": 38952,
+          "sha256": "55c03dcd11e317e110245cca0fc35c2d1c9c669ff98ed8d6bf1ccd7efb52f41d"
         },
         "thumbnail": {
           "url": "doweled-butt/thumbnail.png",
           "width": 800,
           "height": 600,
-          "bytes": 17960,
-          "sha256": "382bf0a398a1e64e6523a78ef7a00e55da2699871a2ce0a6a33a299a2d355b91"
+          "bytes": 17969,
+          "sha256": "7035d6980b8d6cd3adf9b9a969d1749fb10b174d91e4228287cd8c638cc6065d"
         },
         "step": {
           "url": "doweled-butt/step.zip",
@@ -348,9 +348,9 @@
       "title": "Drawer box",
       "source": "github-io/.examples/drawer-box.py",
       "params": {},
-      "kernel": "replicad",
-      "kernelVersion": null,
-      "meshCacheKey": null,
+      "kernel": "ironstream",
+      "kernelVersion": "0.1.0",
+      "meshCacheKey": "v2:834ee4c03778ea9850c5d514bf52b12375b0e69bcbd0b0cf318719a3559c8e13",
       "parts": 5,
       "triangles": 508,
       "artifacts": {
@@ -367,15 +367,15 @@
         },
         "dag": {
           "url": "drawer-box/dag.json",
-          "bytes": 106578,
-          "sha256": "c723e8905973149989b7e31aa8181b992f59b339d9a2b3532933a2577706b214"
+          "bytes": 106389,
+          "sha256": "5acdf183c40466a19d6b1259cc48cbd1740344ffd6b2402a2d32185e53993d74"
         },
         "thumbnail": {
           "url": "drawer-box/thumbnail.png",
           "width": 800,
           "height": 600,
-          "bytes": 21932,
-          "sha256": "5aaf965d498472f8d33236db726d84e8c1777e699a9dd74cdba404efadf3bafd"
+          "bytes": 21573,
+          "sha256": "3f7b058b11ef95d7cad990045585e907af212e7638ca8c282066695859c9cf07"
         },
         "step": {
           "url": "drawer-box/step.zip",
@@ -390,9 +390,9 @@
       "title": "Edge",
       "source": "github-io/.examples/edge.py",
       "params": {},
-      "kernel": "replicad",
-      "kernelVersion": null,
-      "meshCacheKey": null,
+      "kernel": "ironstream",
+      "kernelVersion": "0.1.0",
+      "meshCacheKey": "v2:2c195bed63b76b0a2ef0463cc8c67c70a475612fb82ce4cb91256f8cce138d51",
       "parts": 2,
       "triangles": 24,
       "artifacts": {
@@ -409,15 +409,15 @@
         },
         "dag": {
           "url": "edge/dag.json",
-          "bytes": 20833,
-          "sha256": "5498799a45341ffe31488293433b12c548860e1d74520a72a22a94f21562c6c1"
+          "bytes": 20717,
+          "sha256": "88a1bb79e779b1d9fa836641386d4866fad85cbb446814621339ae68a3fac432"
         },
         "thumbnail": {
           "url": "edge/thumbnail.png",
           "width": 800,
           "height": 600,
-          "bytes": 16237,
-          "sha256": "cc347fbd4c27d726f12df9c721bae94dae9f6795b6bd9ee3d30c8a9110cf906b"
+          "bytes": 16245,
+          "sha256": "4762cd41e53bd431c577f590d183ce2e74613635382735bcc1d8de14e609ef1e"
         },
         "step": {
           "url": "edge/step.zip",
@@ -432,9 +432,9 @@
       "title": "End lap",
       "source": "github-io/.examples/end-lap.py",
       "params": {},
-      "kernel": "replicad",
-      "kernelVersion": null,
-      "meshCacheKey": null,
+      "kernel": "ironstream",
+      "kernelVersion": "0.1.0",
+      "meshCacheKey": "v2:7fe8590c08b5dc3d4214fcd5713c597b73f2f9a5f3a310e463218cf170b5f095",
       "parts": 2,
       "triangles": 40,
       "artifacts": {
@@ -451,15 +451,15 @@
         },
         "dag": {
           "url": "end-lap/dag.json",
-          "bytes": 26252,
-          "sha256": "507a36d34495f4d879d768cd9208f2e3165f00ca3c00150521cee85bf5af7a54"
+          "bytes": 26136,
+          "sha256": "9b56c69d856601be345637c54589470d6b3fce4c3cf4bcd39eb9ce0583bab100"
         },
         "thumbnail": {
           "url": "end-lap/thumbnail.png",
           "width": 800,
           "height": 600,
-          "bytes": 18720,
-          "sha256": "ac05241f145295add78bf3ec89c6c455c12fe12d3d0f7f4f14c1511ef938b13d"
+          "bytes": 18859,
+          "sha256": "b31505f88ecd993f76af0f10fc7ccff7c8d0e66c1c46a580bd221ff80f0d7108"
         },
         "step": {
           "url": "end-lap/step.zip",
@@ -474,9 +474,9 @@
       "title": "Finger box",
       "source": "github-io/.examples/finger-box.py",
       "params": {},
-      "kernel": "replicad",
-      "kernelVersion": null,
-      "meshCacheKey": null,
+      "kernel": "ironstream",
+      "kernelVersion": "0.1.0",
+      "meshCacheKey": "v2:48ccb5e9c6e0684766c70c9bc3ce1b3a4753cebeeff6b337dbc2d484bebbae6e",
       "parts": 4,
       "triangles": 368,
       "artifacts": {
@@ -493,15 +493,15 @@
         },
         "dag": {
           "url": "finger-box/dag.json",
-          "bytes": 64818,
-          "sha256": "d90c77791693d00fd5ec20fb485676ba8309c1827cd7c2b5bbc63ac7f4b40015"
+          "bytes": 64668,
+          "sha256": "501371c12460e753cb333f0a64606ef57e582a46f811cf030e240e41417284d2"
         },
         "thumbnail": {
           "url": "finger-box/thumbnail.png",
           "width": 800,
           "height": 600,
-          "bytes": 21722,
-          "sha256": "336bf6aa5660da7939021db1aefab2020fd97b14530dc18a06e56609e0f02fee"
+          "bytes": 21711,
+          "sha256": "443997da2224b7d7e1946705d865f6a8ecac5813ce18fbba1ef4ef48aa1c6162"
         },
         "step": {
           "url": "finger-box/step.zip",
@@ -516,9 +516,9 @@
       "title": "Miter frame",
       "source": "github-io/.examples/miter-frame.py",
       "params": {},
-      "kernel": "replicad",
-      "kernelVersion": null,
-      "meshCacheKey": null,
+      "kernel": "ironstream",
+      "kernelVersion": "0.1.0",
+      "meshCacheKey": "v2:eafbaa4c46fa56b1642b3b9ce3c51cd8e8d83620c412266ccc078ed35c40ede9",
       "parts": 4,
       "triangles": 48,
       "artifacts": {
@@ -535,15 +535,15 @@
         },
         "dag": {
           "url": "miter-frame/dag.json",
-          "bytes": 47953,
-          "sha256": "d830c223980a7d5ff3e34ff4290d98e73e30ba3e5b3b56d4c76c7c2df845d534"
+          "bytes": 47803,
+          "sha256": "b34de0ac49bb462d8f5a3ccfe4a24a32f36f5154ba719dc263b4df2e13986eee"
         },
         "thumbnail": {
           "url": "miter-frame/thumbnail.png",
           "width": 800,
           "height": 600,
-          "bytes": 18237,
-          "sha256": "5780f3ddeb6b0da44394e6938e93fcc99771619e3014a4c29e4b1dffcc2061ba"
+          "bytes": 18152,
+          "sha256": "1e4aa3edcf3730e970ea1ac765cc4e7601c0bc25c9f9a6934f7a374b4488140c"
         },
         "step": {
           "url": "miter-frame/step.zip",
@@ -558,9 +558,9 @@
       "title": "Mitered butt",
       "source": "github-io/.examples/mitered-butt.py",
       "params": {},
-      "kernel": "replicad",
-      "kernelVersion": null,
-      "meshCacheKey": null,
+      "kernel": "ironstream",
+      "kernelVersion": "0.1.0",
+      "meshCacheKey": "v2:8bf9218f6d5adb7a6b363c56b39383f44d411c93d19f8c26b59ac1c1b32df1c6",
       "parts": 2,
       "triangles": 32,
       "artifacts": {
@@ -577,15 +577,15 @@
         },
         "dag": {
           "url": "mitered-butt/dag.json",
-          "bytes": 24346,
-          "sha256": "e127ec06e4b6459d1f981dc2eacaaacc1d1fd24c91b4a9c570303953b7dcb608"
+          "bytes": 24230,
+          "sha256": "33e06e67fe98d38046c36ac47019725ef0f84b36a2b941b7f9e116788b01732b"
         },
         "thumbnail": {
           "url": "mitered-butt/thumbnail.png",
           "width": 800,
           "height": 600,
-          "bytes": 16512,
-          "sha256": "a5b2377a7d52efc28236e49d4876c3f49ea349a7f7b11f2feb124bda6ff550c9"
+          "bytes": 16582,
+          "sha256": "d12ecc39f30a33a61b8853e1aa87426f9f3b66b30655e75a663c31d444bc2446"
         },
         "step": {
           "url": "mitered-butt/step.zip",
@@ -600,9 +600,9 @@
       "title": "Mortise and tenon",
       "source": "github-io/.examples/mortise-and-tenon.py",
       "params": {},
-      "kernel": "replicad",
-      "kernelVersion": null,
-      "meshCacheKey": null,
+      "kernel": "ironstream",
+      "kernelVersion": "0.1.0",
+      "meshCacheKey": "v2:4bbf3796431ad917a1670a7cc6b05258a9bd13703a885122e1a3bfa77a3eac4a",
       "parts": 2,
       "triangles": 56,
       "artifacts": {
@@ -619,15 +619,15 @@
         },
         "dag": {
           "url": "mortise-and-tenon/dag.json",
-          "bytes": 36711,
-          "sha256": "1a6288bebdff5d827aa0dfeb02af193d3eea5a95fee42865e211400b2292c12d"
+          "bytes": 36595,
+          "sha256": "2c71036aaa07f0d6b9a982068858f68b662d12f1dcdfcf47414a7d4688776541"
         },
         "thumbnail": {
           "url": "mortise-and-tenon/thumbnail.png",
           "width": 800,
           "height": 600,
-          "bytes": 17458,
-          "sha256": "8d4a1305469d5b80562bd78a6a6f06f8c7991aa1ec81469c82c45d8ed6c468db"
+          "bytes": 17598,
+          "sha256": "e2dae0449fb485aa89302b6e3ea5930a8c18f652c6d03b66a2258a637898b1a6"
         },
         "step": {
           "url": "mortise-and-tenon/step.zip",
@@ -642,9 +642,9 @@
       "title": "Pocket hole",
       "source": "github-io/.examples/pocket-hole.py",
       "params": {},
-      "kernel": "replicad",
-      "kernelVersion": null,
-      "meshCacheKey": null,
+      "kernel": "ironstream",
+      "kernelVersion": "0.1.0",
+      "meshCacheKey": "v2:d83424f740b4b9ed80be0027f17215b1814b82a7c6b80c42890d378b1405042f",
       "parts": 2,
       "triangles": 1064,
       "artifacts": {
@@ -661,15 +661,15 @@
         },
         "dag": {
           "url": "pocket-hole/dag.json",
-          "bytes": 32660,
-          "sha256": "f8b67510ab04c0cb85f460e733b485dc0e202d33600e42d3f18148e49f4c3542"
+          "bytes": 32544,
+          "sha256": "8851aaa48066f82d60d7eb4134a346a20d85a096e0d239eaed6b911b9371c14d"
         },
         "thumbnail": {
           "url": "pocket-hole/thumbnail.png",
           "width": 800,
           "height": 600,
-          "bytes": 16055,
-          "sha256": "b23e05c2ed6c5c1af4106125f9e0276fb02e54069b6f1edc77782d216cac1cb4"
+          "bytes": 16032,
+          "sha256": "056ecf540da7792af22e73e9c7798daa7153905a92b9ad6f90b47ed853517d6b"
         },
         "step": {
           "url": "pocket-hole/step.zip",
@@ -684,9 +684,9 @@
       "title": "Rabbet",
       "source": "github-io/.examples/rabbet.py",
       "params": {},
-      "kernel": "replicad",
-      "kernelVersion": null,
-      "meshCacheKey": null,
+      "kernel": "ironstream",
+      "kernelVersion": "0.1.0",
+      "meshCacheKey": "v2:1c96cb8d8c585b95379e51527d97700c3e57f07f8b53e92046a4590e82f89b46",
       "parts": 2,
       "triangles": 32,
       "artifacts": {
@@ -703,15 +703,15 @@
         },
         "dag": {
           "url": "rabbet/dag.json",
-          "bytes": 24500,
-          "sha256": "4ada44f05bdb3a58f7adabc448ea02afa5a7e9b07c1e42ce86cca4cd4a339c5d"
+          "bytes": 24384,
+          "sha256": "812ebecbd1a133e0f1df5e04c2226520eef40dda757b079ad383c34077aabcf9"
         },
         "thumbnail": {
           "url": "rabbet/thumbnail.png",
           "width": 800,
           "height": 600,
-          "bytes": 17682,
-          "sha256": "a6cfcd352df9611a0130c15fa267ab692d04f1137c372425c228864bf9c75df3"
+          "bytes": 17941,
+          "sha256": "566e7a7a368e419289173666038e121affff23344cc73c07aabc9e355c289cec"
         },
         "step": {
           "url": "rabbet/step.zip",
@@ -726,9 +726,9 @@
       "title": "Sliding dovetail",
       "source": "github-io/.examples/sliding-dovetail.py",
       "params": {},
-      "kernel": "replicad",
-      "kernelVersion": null,
-      "meshCacheKey": null,
+      "kernel": "ironstream",
+      "kernelVersion": "0.1.0",
+      "meshCacheKey": "v2:4576a9209f038a51482959a2de5c3c602a44c6094b85892617f2ebc02f3ac330",
       "parts": 2,
       "triangles": 56,
       "artifacts": {
@@ -745,15 +745,15 @@
         },
         "dag": {
           "url": "sliding-dovetail/dag.json",
-          "bytes": 30949,
-          "sha256": "50d7c0f270fe89300dbeeb4f77d89e09ea26d6d5da636f35ca64c3974812dea8"
+          "bytes": 30833,
+          "sha256": "14e17412b1e1da1d3f94dc0c4b29e51976286409d4dbc2e5647bff8f32a50ea8"
         },
         "thumbnail": {
           "url": "sliding-dovetail/thumbnail.png",
           "width": 800,
           "height": 600,
-          "bytes": 16648,
-          "sha256": "163416c77100dd05f8331e32a12fe1536a75d1cffa7165e1c0a18332508a7312"
+          "bytes": 16581,
+          "sha256": "1247a5ffa25e994399a8807a53cc5503a47e667b9a5fb577283cec2ff4ca1798"
         },
         "step": {
           "url": "sliding-dovetail/step.zip",
@@ -768,9 +768,9 @@
       "title": "Table corner",
       "source": "github-io/.examples/table-corner.py",
       "params": {},
-      "kernel": "replicad",
-      "kernelVersion": null,
-      "meshCacheKey": null,
+      "kernel": "ironstream",
+      "kernelVersion": "0.1.0",
+      "meshCacheKey": "v2:a29af1ed0aae6ef1ac45a108d263a83d9274560427e953ef58b64b493e6685d8",
       "parts": 3,
       "triangles": 100,
       "artifacts": {
@@ -787,15 +787,15 @@
         },
         "dag": {
           "url": "table-corner/dag.json",
-          "bytes": 42930,
-          "sha256": "3e22ea754ee0791c60e4ebe2299afe49a4062f4a122eb2658c90e17431c4bbcb"
+          "bytes": 42797,
+          "sha256": "a04bd6dd3b1f8f9220d8451f381a2a89ef0e6859f2997896013cec163791dceb"
         },
         "thumbnail": {
           "url": "table-corner/thumbnail.png",
           "width": 800,
           "height": 600,
-          "bytes": 16732,
-          "sha256": "473a536e539e92fd123f9df8143dc43c9b2edc24fcb2294d7f65fabf8076c83b"
+          "bytes": 16758,
+          "sha256": "45fae5e4bbab487a6d23f419ba2b41acf804e387a08eb2a3b3f67b45921ab2ed"
         },
         "step": {
           "url": "table-corner/step.zip",
@@ -810,9 +810,9 @@
       "title": "Table frame",
       "source": "github-io/.examples/table-frame.py",
       "params": {},
-      "kernel": "replicad",
-      "kernelVersion": null,
-      "meshCacheKey": null,
+      "kernel": "ironstream",
+      "kernelVersion": "0.1.0",
+      "meshCacheKey": "v2:291d09fabd484f67ba46b3e0028af94790c6ec08298a5d2a5b4ea5e0d4d1c76f",
       "parts": 9,
       "triangles": 364,
       "artifacts": {
@@ -829,15 +829,15 @@
         },
         "dag": {
           "url": "table-frame/dag.json",
-          "bytes": 113998,
-          "sha256": "099d992ec1e6781ac3be4788b713c682b2ca969abc3e9e1dc33e6453e25b2be6"
+          "bytes": 113746,
+          "sha256": "2defce2abfbe0eb3c687b1d90955da459e8b8c5dc45e8ca05f851e87534e3304"
         },
         "thumbnail": {
           "url": "table-frame/thumbnail.png",
           "width": 800,
           "height": 600,
-          "bytes": 22133,
-          "sha256": "9df1325f4b02e1ae519a28e4829a86cabd1da4ea11d0092c5b6c4341cea2a1ab"
+          "bytes": 21940,
+          "sha256": "22cb82d1086fb52c1f39c738d6e478de094b080fb974bb8a89d28a13b5503ca9"
         },
         "step": {
           "url": "table-frame/step.zip",
@@ -852,9 +852,9 @@
       "title": "Through dovetail",
       "source": "github-io/.examples/through-dovetail.py",
       "params": {},
-      "kernel": "replicad",
-      "kernelVersion": null,
-      "meshCacheKey": null,
+      "kernel": "ironstream",
+      "kernelVersion": "0.1.0",
+      "meshCacheKey": "v2:56532fe7631ce885018bd8b6734d092468b331abb889db4a72569edeb59d2e79",
       "parts": 2,
       "triangles": 120,
       "artifacts": {
@@ -871,15 +871,15 @@
         },
         "dag": {
           "url": "through-dovetail/dag.json",
-          "bytes": 41758,
-          "sha256": "84b99e83b762784d53425909cdc44c7f9297e852d49292231e527815a5ba51af"
+          "bytes": 41642,
+          "sha256": "65dec2c991a4359469391dfbbc0db97cad5942e07cf3082fae1f9670a41c8a75"
         },
         "thumbnail": {
           "url": "through-dovetail/thumbnail.png",
           "width": 800,
           "height": 600,
-          "bytes": 20328,
-          "sha256": "ddc123ada765de955c9e67b9f109b9fd681f61a34f6f61f199c40c16fd1c6f7f"
+          "bytes": 20670,
+          "sha256": "495d19e697c359400ea8ed3b9cd881a74ce948bd98efeb7cfdb13898b4f086e5"
         },
         "step": {
           "url": "through-dovetail/step.zip",
@@ -894,9 +894,9 @@
       "title": "Tongue and groove",
       "source": "github-io/.examples/tongue-and-groove.py",
       "params": {},
-      "kernel": "replicad",
-      "kernelVersion": null,
-      "meshCacheKey": null,
+      "kernel": "ironstream",
+      "kernelVersion": "0.1.0",
+      "meshCacheKey": "v2:9bfef16e1198f4962a907be44e9e37280e2324239939dd6b10b80028429defab",
       "parts": 2,
       "triangles": 56,
       "artifacts": {
@@ -913,15 +913,15 @@
         },
         "dag": {
           "url": "tongue-and-groove/dag.json",
-          "bytes": 34014,
-          "sha256": "3f734af3f8bab09c9780b4969a1fcedb2ee4b43450968fa46be9db6cdd679419"
+          "bytes": 33898,
+          "sha256": "1f60941d9b63cb80690ebfcf5a57c3ac482143b45b6b3bc68edee9abebe3fbec"
         },
         "thumbnail": {
           "url": "tongue-and-groove/thumbnail.png",
           "width": 800,
           "height": 600,
-          "bytes": 16585,
-          "sha256": "f0267ffe638da0ba7c8a6b9da5a2154edad4cf5974d25a9220e791e02f4c7adf"
+          "bytes": 16554,
+          "sha256": "9b979172fb4f1630e246ec20c06d62776e7fa167006bcea0025fcba0753b4cc4"
         },
         "step": {
           "url": "tongue-and-groove/step.zip",
