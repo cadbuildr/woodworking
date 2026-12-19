@@ -1,7 +1,7 @@
 [project]
 name = "cadbuildr-woodworking"
-version = "0.4.0"
-description = "Wood joinery one-liners (mortise & tenon, laps...) built on CADbuildr foundation anchors + joints"
+version = "0.6.0"
+description = "Woodworking on CADbuildr foundation: joinery, 32 mm cabinets bored for vendor hinge and runner systems, kitchens, fitted desk and storage runs, cut lists"
 readme = "README.md"
 # Published wheel must install everywhere the platform runs Python:
 # the cloud sandbox venv is Debian bookworm 3.11, Pyodide is 3.12+ —
@@ -11,7 +11,7 @@ authors = [
     {name = "CADbuildr Team"},
 ]
 dependencies = [
-    "cadbuildr-foundation>=0.3.0,<0.4.0",
+    "cadbuildr-foundation>=0.4.0,<0.5.0",
 ]
 
 # Library discovery (cadbuildr.foundation.library): id = import root.
@@ -23,11 +23,11 @@ dev = [
     "pytest>=8.0.0,<9.0.0",
     # screwed_overlap's fastener path (lazy runtime import) is exercised
     # in tests with real stdlib wood screws.
-    "cadbuildr-stdlib>=0.5.0,<0.6.0",
+    "cadbuildr-stdlib>=0.6.1,<0.8.0",
 ]
 
 [tool.cadbuildr.dependencies]
-cadbuildr-foundation = "^0.3.0"
+cadbuildr-foundation = "^0.4.0"
 
 # The demo site: github-io/ is built and its files are pushed to the gh-pages
 # branch (github-io/README.md), which the CADbuildr site host publishes at

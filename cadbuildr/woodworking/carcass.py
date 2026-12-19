@@ -36,7 +36,7 @@ from .doors import (
     ShakerDoor,
     SlabDoor,
     box_cut,
-    door_size,
+    hinge_positions,
 )
 from .hardware import (
     BallBearingSlide,
@@ -47,24 +47,23 @@ from .hardware import (
     MinifixHousing,
     ShelfPin,
     UndermountSlide,
-    hinge_overlay,
-    plate_setback,
-    slide_clearance,
 )
 from .interfaces import Butt, Joinery
 from .specs import ButtSpec, DadoSpec
 from .standards import (
+    HINGE_OVERLAY_CONSTANT,
     BACK_MATERIALS,
-    BALL_SLIDE_LENGTHS,
     CARCASS_MATERIALS,
     SHELF_PIN_HOLE_DEPTH,
     SHELF_PIN_HOLE_DIAMETER,
     SYSTEM32_PITCH,
     SYSTEM32_SETBACK,
     TOE_KICK,
-    UNDERMOUNT_LENGTHS,
 )
 from .stock import SHEET_THICKNESS, Panel
+from .systems import HardwareSystemError
+from .systems import hinge_system as _hinge_system
+from .systems import runner_system as _runner_system
 
 
 class CarcassError(ValueError):
@@ -174,6 +173,27 @@ class Carcass(Assembly):
         slide: ``ball-bearing`` or ``undermount``.
         drawer_joinery: ``dovetail`` or ``dado``.
         hardware: place screws / cams / pins / hinges / slides as parts.
+        hinge_system: registered :class:`~.systems.HingeSystem` the doors
+            and sides are drilled for (``generic``, or a vendor system
+            such as ``blum-clip-top-blumotion-110``).
+        runner_system: registered :class:`~.systems.RunnerSystem` for the
+            drawers; empty = the generic system of ``slide``. A vendor
+            system's kind overrides ``slide``.
+        fixed_shelf: height (mm, from the carcass bottom edge) of a fixed
+            shelf's underside; ``-1`` = automatic (tall: mid height on the
+            32 mm grid, others: none), ``0`` = none. An appliance housing
+            sets it to the top of its niche.
+        doors_above_shelf: hang the doors / drawers only in the opening
+            above the fixed shelf (the niche below stays open for an
+            integrated appliance).
+        blind: blind-corner width (mm) from the left side's inner face
+            that the neighbouring run covers; the single door then hangs
+            on the other side over the rest of the opening.
+        blind_side: which side (``left`` = the grounded side at Y = 0)
+            the blind section starts from.
+        drilling_distance: hinge cup drilling distance C (mm), inside the
+            hinge system's range; with the overlay it sets the gap
+            between neighbouring fronts (gap = 2 × (side − overlay)).
     """
 
     GROOVE_SETBACK: ClassVar[float] = 18.0
@@ -202,6 +222,13 @@ class Carcass(Assembly):
         slide: Literal["ball-bearing", "undermount"] = "ball-bearing",
         drawer_joinery: Literal["dovetail", "dado"] = "dado",
         hardware: bool = True,
+        hinge_system: str = "generic",
+        runner_system: str = "",
+        fixed_shelf: float = -1.0,
+        doors_above_shelf: bool = False,
+        blind: float = 0.0,
+        blind_side: Literal["left", "right"] = "left",
+        drilling_distance: float = 5.0,
     ):
         super().__init__()
         if material not in CARCASS_MATERIALS:
@@ -235,6 +262,15 @@ class Carcass(Assembly):
         self.thickness, self.inside_width, self.material = t, Wi, material
         self.kick = (kick_h, kick_set)
         self.joinery, self.back_kind = joinery, back
+        self.hinge_sys = _hinge_system(hinge_system)
+        if runner_system:
+            self.runner_sys = _runner_system(runner_system)
+        else:
+            self.runner_sys = _runner_system(
+                "generic-undermount"
+                if slide == "undermount"
+                else "generic-ball-bearing"
+            )
         m = CUT_MARGIN
         gs, gd = self.GROOVE_SETBACK, min(self.GROOVE_DEPTH, t / 2.0)
         bw = bt + 0.5
@@ -271,7 +307,8 @@ class Carcass(Assembly):
             self.top.name = "top"
             self.stretchers = []
         self.fixed_shelf = None
-        if kind == "tall":
+        want_fixed = (kind == "tall") if fixed_shelf < 0 else fixed_shelf > 0
+        if want_fixed:
             self.fixed_shelf = Panel(hz_depth, hz_len, t_key, mat, "front")
             self.fixed_shelf.name = "fixed_shelf"
         self.kick_board = None
@@ -329,10 +366,19 @@ class Carcass(Assembly):
         z_lo = open_lo + 2 * SYSTEM32_PITCH
         z_hi = open_hi - 2 * SYSTEM32_PITCH
         if self.fixed_shelf is not None:
-            z_fixed = (
-                round((open_lo + (open_hi - open_lo) / 2.0) / SYSTEM32_PITCH)
-                * SYSTEM32_PITCH
-            )
+            if fixed_shelf > 0:
+                z_fixed = float(fixed_shelf)
+                if not open_lo < z_fixed < open_hi - t:
+                    raise CarcassError(
+                        f"fixed shelf at {z_fixed:g} mm is outside the carcass "
+                        f"opening {open_lo:g}…{open_hi - t:g}"
+                    )
+            else:
+                z_fixed = (
+                    round((open_lo + (open_hi - open_lo) / 2.0) / SYSTEM32_PITCH)
+                    * SYSTEM32_PITCH
+                )
+            self.fixed_shelf_z = z_fixed
         if z_hi > z_lo:
             for side, face in ((L, "py"), (R, "ny")):
                 self.pin_holes[face] = line_bore(side, face, rows, z_lo, z_hi)
@@ -346,6 +392,36 @@ class Carcass(Assembly):
                 for k in range(int((z_hi - z_lo) // SYSTEM32_PITCH) + 1)
             ]
         )
+
+        # ---- hardware drilling on the sides (before joinery: a part's
+        # geometry is snapshotted when it is added to the assembly) -------
+        self.opening = (kick_h + t, (H - t), Wi)
+        self.blind = float(blind)
+        if blind_side not in ("left", "right"):
+            raise CarcassError("blind_side: left / right")
+        self.blind_side = blind_side
+        self.drilling_distance = float(drilling_distance)
+        if self.blind:
+            if front != "doors" or int(doors) != 1:
+                raise CarcassError("a blind carcass takes one door")
+            if not 0 < self.blind < Wi - 150.0:
+                raise CarcassError(
+                    f"blind {self.blind:g} mm leaves less than 150 mm of opening"
+                )
+        if doors_above_shelf:
+            if self.fixed_shelf is None:
+                raise CarcassError("doors_above_shelf needs a fixed shelf")
+            self.opening = (self.fixed_shelf_z + t, H - t, Wi)
+        self.side_holes: list[tuple[str, float, float, float]] = []
+        self._plan = None
+        if front == "doors":
+            self._plan = self._plan_doors(int(doors), door_style, overlay)
+        elif front == "drawers":
+            self._plan = self._plan_drawers(int(drawers), overlay)
+        elif front != "none":
+            raise CarcassError(f"Unknown front {front!r}: none / doors / drawers")
+        if hardware:
+            self._drill_sides()
 
         # ---- joinery ---------------------------------------------------------
         j = Joinery()
@@ -522,13 +598,10 @@ class Carcass(Assembly):
         self.drawers: list = []
         self.drawer_fronts: list = []
         self.slides: list = []
-        self.opening = (kick_h + t, (H - t), Wi)
         if front == "doors":
             self._hang_doors(int(doors), door_style, overlay, hardware)
         elif front == "drawers":
-            self._fit_drawers(int(drawers), slide, drawer_joinery, overlay, hardware)
-        elif front != "none":
-            raise CarcassError(f"Unknown front {front!r}: none / doors / drawers")
+            self._fit_drawers(int(drawers), drawer_joinery, overlay, hardware)
 
     # ------------------------------------------------------------------ doors
     def _front_anchor(self, z: float, y: float, inset: float, name: str):
@@ -537,29 +610,135 @@ class Carcass(Assembly):
         the left side's front edge, whose local y is −Y)."""
         return self.sides[0].anchor("face_px").offset([z, -y, -inset], name=name)
 
-    def _hang_doors(self, n: int, style: str, overlay: str, hardware: bool) -> None:
+    def _plan_doors(self, n: int, style: str, overlay: str) -> dict:
+        """Door sizes, hinge heights and the side-panel plate holes, from
+        the hinge system (pure numbers: nothing is placed yet)."""
         if n not in (1, 2):
             raise CarcassError("doors must be 1 or 2")
+        hs = self.hinge_sys
+        if hs.overlay_constant.get(overlay) != HINGE_OVERLAY_CONSTANT.get(overlay):
+            raise HardwareSystemError(
+                f"{hs.id}: the {overlay} arm crank differs from the modelled "
+                "CupHinge; add a hinge part for it first"
+            )
+        C = self.drilling_distance
+        fa = hs.overlay(overlay, C, 0.0)
+        z0, z1, Wi = self.opening
+        Wi = Wi - self.blind
+        dw, dh = Wi + 2.0 * fa, (z1 - z0) + 2.0 * fa
+        if n == 2:
+            dw = (dw - self.REVEAL) / 2.0
+        if dw <= 0 or dh <= 0:
+            raise CarcassError(f"Opening {Wi:g} x {z1 - z0:g} too small")
+        door_t = 18.0 if style == "slab" else 19.0
+        count = hs.count(dh) if style == "slab" else None
+        heights = hinge_positions(dh, count)
+        z_c = (z0 + z1) / 2.0
+        sides = [self._single_hinge_side()] if n == 1 else ["left", "right"]
+        x_line = self.depth / 2.0 - (
+            hs.plate_setback + (door_t + 1.5 if overlay == "inset" else 0.0)
+        )
+        for hinge_side in sides:
+            face = "py" if hinge_side == "left" else "ny"
+            for zh in heights:
+                z_h = z_c - dh / 2.0 + zh
+                for dz in hs.plate_holes:
+                    self.side_holes.append(
+                        (
+                            face,
+                            x_line,
+                            z_h + dz,
+                            hs.plate_hole_diameter,
+                            hs.plate_hole_depth,
+                        )
+                    )
+        return dict(
+            n=n,
+            style=style,
+            overlay=overlay,
+            C=C,
+            fa=fa,
+            dw=dw,
+            dh=dh,
+            door_t=door_t,
+            count=count,
+            x_line=x_line,
+        )
+
+    def _plan_drawers(self, n: int, overlay: str) -> dict:
+        """Drawer bays, runner length and the runner fixing holes, from the
+        runner system (pure numbers)."""
+        if n < 1:
+            raise CarcassError("drawers must be at least 1")
+        rs = self.runner_sys
+        z0, z1, Wi = self.opening
+        fa = self.hinge_sys.overlay(overlay, self.drilling_distance)
+        front_t = 18.0
+        inset = front_t if overlay == "inset" else 0.0
+        usable = self.depth / 2.0 - inset - self.back_front
+        try:
+            sl = rs.length_for(usable)
+        except HardwareSystemError as e:
+            raise CarcassError(str(e)) from None
+        pitch = (z1 - z0) / n
+        x_front = self.depth / 2.0 - inset
+        bays = []
+        for i in range(n):
+            bay_lo = z0 + i * pitch
+            box_h = max(min(pitch - 40.0, 250.0), 60.0)
+            z_box = bay_lo + (15.0 if rs.kind == "ball-bearing" else 20.0)
+            z_s = z_box + box_h / 2.0 if rs.kind == "ball-bearing" else z_box
+            bays.append((z_box, box_h, z_s))
+            for face in ("py", "ny"):
+                for hx, hz in rs.fixing_holes(sl):
+                    self.side_holes.append(
+                        (face, x_front - hx, z_s + hz, rs.hole_diameter, rs.hole_depth)
+                    )
+        return dict(
+            n=n, fa=fa, front_t=front_t, inset=inset, sl=sl, x_front=x_front, bays=bays
+        )
+
+    def _single_hinge_side(self) -> str:
+        """A single door hangs on the left side, or on the side away from
+        a blind section."""
+        if self.blind and self.blind_side == "left":
+            return "right"
+        return "left"
+
+    def _drill_sides(self) -> None:
+        """Bore the hinge-plate / runner fixing holes the hardware system
+        asks for into the side panels' inner faces."""
+        L, R = self.sides
+        for k, (face, x, z, d, depth) in enumerate(self.side_holes):
+            side = L if face == "py" else R
+            sign = 1.0 if face == "py" else -1.0
+            a = side.anchor(f"face_{face}").offset(
+                [z, sign * x, 0.0], name=f"hw_hole_{face}_{k}"
+            )
+            side.add_operation(Hole(anchor=a, radius=d / 2.0, depth=depth))
+
+    def _hang_doors(self, n: int, style: str, overlay: str, hardware: bool) -> None:
+        p = self._plan
         t = self.thickness
         z0, z1, Wi = self.opening
-        C = 5.0
-        fa = hinge_overlay(overlay, C)
-        dw, dh = door_size(Wi, z1 - z0, overlay, C, doors=n, gap=self.REVEAL)
-        door_t = 18.0 if style == "slab" else 19.0
+        C, fa, dw, dh = p["C"], p["fa"], p["dw"], p["dh"]
+        door_t = p["door_t"]
         inset = door_t if overlay == "inset" else 0.0
         L, R = self.sides
         z_c = (z0 + z1) / 2.0
-        y_left = t / 2.0 - fa  # world Y of the first leaf's left edge
+        shift = self.blind if self.blind_side == "left" else 0.0
+        y_left = t / 2.0 + shift - fa  # world Y of the first leaf's left edge
         leaves = (
-            [("left", y_left)]
+            [(self._single_hinge_side(), y_left)]
             if n == 1
             else [("left", y_left), ("right", y_left + dw + self.REVEAL)]
         )
+        hs = self.hinge_sys
         for i, (hinge_side, y_edge) in enumerate(leaves):
             y_c = y_edge + dw / 2.0
             parent = self._front_anchor(z_c, y_c, inset, f"door{i}_seat")
             if style == "slab":
-                door = SlabDoor(dw, dh, "18 mm", "mdf", hinge_side, None, C)
+                door = SlabDoor(dw, dh, "18 mm", "mdf", hinge_side, p["count"], C)
                 child = door.anchor("face_ny").offset(
                     [dh / 2.0, 0.0, 0.0], name=f"door{i}_back"
                 )
@@ -576,14 +755,16 @@ class Carcass(Assembly):
             side, face, sign = (
                 (L, "py", 1.0) if hinge_side == "left" else (R, "ny", -1.0)
             )
-            x_line = self.depth / 2.0 - plate_setback(overlay, door_t)
+            x_line = p["x_line"]
             for k, bore in enumerate(door.bores):
                 hinge = CupHinge(overlay)
+                hinge.catalog_bom = hs.hinge_bom(overlay)
                 self.add_joint(
                     RigidJoint(parent_anchor=bore, child_anchor=hinge.anchor("cup"))
                 )
                 z_h = z_c - dh / 2.0 + door.hinge_heights[k]
                 plate = HingePlate(0.0)
+                plate.catalog_bom = hs.plate_bom(0.0)
                 pa = side.anchor(f"face_{face}").offset(
                     [z_h, sign * x_line, 0.0], name=f"plate{i}_{k}"
                 )
@@ -606,40 +787,27 @@ class Carcass(Assembly):
                 self.plates.append(plate)
 
     # ---------------------------------------------------------------- drawers
-    def _fit_drawers(
-        self, n: int, slide: str, joinery: str, overlay: str, hardware: bool
-    ) -> None:
-        if n < 1:
-            raise CarcassError("drawers must be at least 1")
+    def _fit_drawers(self, n: int, joinery: str, overlay: str, hardware: bool) -> None:
+        p = self._plan
+        rs = self.runner_sys
+        slide = rs.kind
         t = self.thickness
         z0, z1, Wi = self.opening
         L, R = self.sides
-        fa = hinge_overlay(overlay, 5.0)
-        front_t = 18.0
-        inset = front_t if overlay == "inset" else 0.0
+        fa, inset = p["fa"], p["inset"]
         fronts_h = (z1 - z0) + 2 * fa
         fh = (fronts_h - (n - 1) * self.REVEAL) / n
         fw = Wi + 2 * fa
-        side_t = 15.0
-        lengths = BALL_SLIDE_LENGTHS if slide == "ball-bearing" else UNDERMOUNT_LENGTHS
-        box_w = slide_clearance(slide, Wi, side_t)
-        usable = self.depth / 2.0 - inset - self.back_front - 10.0
-        fitting = [length for length in lengths if length <= usable]
-        if not fitting:
-            raise CarcassError(
-                f"No {slide} slide fits a {self.depth:g} mm deep carcass"
-            )
-        sl = max(fitting)
+        side_t = min(15.0, rs.max_side)
+        box_w = rs.box_width(Wi, side_t)
+        sl = p["sl"]
         self.slide_length = sl
-        pitch = (z1 - z0) / n
-        x_front = self.depth / 2.0 - inset
+        x_front = p["x_front"]
         y_mid = t / 2.0 + Wi / 2.0
         for i in range(n):
-            bay_lo = z0 + i * pitch
-            box_h = max(min(pitch - 40.0, 250.0), 60.0)
+            z_box, box_h, z_s = p["bays"][i]
             box = DrawerBox(box_w, sl, box_h, side_t, "6 mm", joinery)
             box.name = f"drawer_{i + 1}"
-            z_box = bay_lo + (15.0 if slide == "ball-bearing" else 20.0)
             # The box hangs from its mount: bottom edge of its front, centred.
             mount = (
                 self.sides[0]
@@ -656,10 +824,13 @@ class Carcass(Assembly):
                 ):
                     if slide == "ball-bearing":
                         part = BallBearingSlide(sl)
-                        z_s = z_box + box_h / 2.0
                     else:
                         part = UndermountSlide(sl, hand)
-                        z_s = z_box
+                    line = rs.runner_bom(sl)
+                    if hand == "right":  # a runner SKU is a pair: bill it once
+                        part.catalog_bom = line
+                    elif line is not None:
+                        part.billed_with_pair = True
                     a = side.anchor(f"face_{face}").offset(
                         [z_s, sign * x_front, 0.0], name=f"slide{i}{face}"
                     )

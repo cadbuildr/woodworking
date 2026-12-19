@@ -4,6 +4,24 @@ All notable changes to `cadbuildr-woodworking` are listed here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-19
+
+### Added
+- Hardware systems (`systems`): `HingeSystem` / `RunnerSystem` registries
+  that vendor catalogs fill; `Carcass(hinge_system=..., runner_system=...)`
+  bores for them and each hinge, plate and runner carries its SKU's BOM line.
+- Kitchens (`kitchen`): `Kitchen` (L-shaped or straight), cabinet systems,
+  appliance niches, fit checks, cut list, BOM; `fit_checks_html` /
+  `fit_checks_markdown` reports with `KITCHEN_RULES`.
+- Fitted runs (`fitted`): `FittedRun`, `FittedUnit`, `UpperUnit` for desk,
+  storage and media walls, with `fitted.*` checks, cut list and BOM.
+- `report`: `checks_html` / `checks_markdown` for any `fit_checks()` list.
+- Examples: `desk_wall.py`, `kitchen_l_shape.py`, `kitchen_base_cabinet.py`,
+  `round_table.py`.
+
+### Changed
+- Requires `cadbuildr-foundation>=0.4,<0.5`.
+
 ## [0.4.0] - unreleased
 
 ### Added
