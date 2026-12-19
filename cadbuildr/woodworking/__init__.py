@@ -32,7 +32,13 @@ Library content (all in the ``cadbuildr.library-manifest``):
   (:mod:`doors`): ``SlabDoor``, ``ShakerDoor``, ``DrawerFront``,
   ``DrawerBox``, ``FaceFrame``;
 - furniture (:mod:`furniture`): ``Desk``, ``DiningTable``, ``DiningChair``,
-  ``BedFrame`` (standard mattress sizes).
+  ``BedFrame`` (standard mattress sizes);
+- fitted runs (:mod:`fitted`): ``FittedRun`` (a desk / storage / media wall
+  of carcasses with a continuous top), ``FittedUnit``, ``UpperUnit``;
+- hardware systems (:mod:`systems`): the hinge and runner data a carcass is
+  bored for, registered by vendor catalogs; kitchens (:mod:`kitchen`):
+  ``Kitchen`` (L-shaped or straight) with fit checks, cut list and BOM;
+  fit-check reports (:mod:`report`).
 
 Data tables with their sources live in :mod:`standards`.
 """
@@ -113,6 +119,7 @@ from .doors import (
     hinge_positions,
 )
 from .carcass import Carcass, CarcassError, line_bore, system32_rows
+from .fitted import FittedRun, FittedRunError, FittedUnit, UpperUnit
 from .furniture import (
     BaseCabinet,
     BedFrame,
@@ -142,6 +149,10 @@ from .joints import (
 )
 
 __all__ = [
+    "FittedRun",
+    "FittedRunError",
+    "FittedUnit",
+    "UpperUnit",
     "Beam",
     "Board",
     "Dowel",

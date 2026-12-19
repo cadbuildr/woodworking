@@ -443,7 +443,8 @@ def edge_banding_bom(
 
 def hardware_bom(assembly_or_parts: Any) -> dict[str, int]:
     """Count the hardware parts of an assembly by part class (hinges,
-    plates, slides, shelf pins, confirmats, Minifix cams and bolts)."""
+    plates, slides, shelf pins, confirmats, Minifix cams and bolts); parts
+    placed for a vendor SKU (``catalog_bom``) count under that SKU."""
     from .hardware import (
         BallBearingSlide,
         ConfirmatScrew,
@@ -474,9 +475,14 @@ def hardware_bom(assembly_or_parts: Any) -> dict[str, int]:
             return
         seen.add(id(obj))
         if isinstance(obj, kinds):
+            if getattr(obj, "billed_with_pair", False):
+                return  # sold with its pair, counted once on the other part
             name = type(obj).__name__
             if isinstance(obj, (CupHinge,)):
                 name = f"CupHinge ({obj.overlay} overlay)"
+            cat = getattr(obj, "catalog_bom", None)
+            if cat:  # a vendor SKU: count it under its part number
+                name = f"{cat.get('part_number')} {cat.get('designation', '')}".strip()
             counts[name] = counts.get(name, 0) + 1
             return
         for child in getattr(obj, "components", None) or []:

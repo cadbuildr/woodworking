@@ -149,6 +149,72 @@ Carcass(kind="wall", width=800, height=720, depth=320, doors=2, door_style="shak
 DrawerBox(500, 450, 150, joinery="dovetail")
 ```
 
+### Hardware systems
+
+A carcass is bored for a **hardware system**, not a hard-coded hinge
+(`cadbuildr.woodworking.systems`): `Carcass(hinge_system=..., runner_system=...)`.
+The system decides the cup position (drilling distance C), the hinge count per
+door height, the mounting-plate holes on the side, the runner length for the
+inside depth, the drawer-box width and the runner fixing holes, and each placed
+part carries the vendor SKU's BOM line. The generic systems (`generic`,
+`generic-undermount`, `generic-ball-bearing`) are built from `standards`;
+vendor catalogs register their own (`cadbuildr-vendor-blum`,
+`cadbuildr-vendor-hettich`, `cadbuildr-vendor-hafele`,
+`cadbuildr-vendor-accuride`). Swapping the vendor of a design changes only the
+two system ids.
+
+## Kitchens
+
+`cadbuildr.woodworking.kitchen` plans an L-shaped or a straight kitchen from a
+room (walls, windows, water / waste points) and runs of units (blind corner,
+drawers, hob, sink, dishwasher, tall fridge housing) on a **cabinet system**
+(`eu-frameless` here, `ikea-metod` in `cadbuildr-vendor-ikea`): carcasses
+bored for the chosen hardware, worktops with sink / hob cut-outs, plinths,
+corner filler and blind panel, wall units. `Kitchen.fit_checks()` checks run
+lengths, front gaps (vendor gap table), the corner, appliance niches,
+cut-outs, hob clearances, windows, services, worktop stock; `cut_list()` and
+`bom()` (vendor part numbers and links) are the outputs, and
+`fit_checks_html` / `fit_checks_markdown` turn the checks into a report.
+Every planning value in `kitchen.standards` carries its source (EN 1116,
+IKEA, nobilia, Bosch, Liebherr, NKBA...) or is listed in `ESTIMATED`.
+
+```python
+from cadbuildr.woodworking.kitchen import Kitchen, Room, Unit
+l_shape = Kitchen(Room(wall_a=3600, wall_b=2800),
+                  [Unit("blind-corner", 1000), Unit("hob", 600), Unit("fridge", 600)],
+                  [Unit("dishwasher", 600), Unit("sink", 800, doors=2)])
+galley = Kitchen(Room(wall_a=2400), [Unit("sink", 600), Unit("drawers", 600)])
+galley.fit_checks(); galley.cut_list(); galley.bom()
+```
+
+`examples/kitchen_l_shape.py` is the full generic example;
+`cadbuildr-vendor-ikea`'s `examples/l_kitchen_metod_blum.py` the same kitchen
+on IKEA METOD frames with Blum hardware.
+
+## Fitted runs
+
+`FittedRun` is a straight run of carcasses against one wall with one
+continuous top over the low units: a desk-and-storage wall, a media wall, a
+utility run. Units are `FittedUnit("tall" | "open" | "base" | "drawers" |
+"knee", width)`; `UpperUnit(start, width, height, doors)` hangs wall
+cabinets or open shelves above. Every carcass is bored for the run's
+`hinges=` / `runners=` systems. `fit_checks()` (rules in `FITTED_RULES`)
+checks the run length, front gaps, the desk height and knee spaces
+(EN 527-1), unsupported top spans, top stock lengths and the wall units
+against the top and the windows; `cut_list()` and `bom()` as for a kitchen.
+
+```python
+from cadbuildr.woodworking import FittedRun, FittedUnit, UpperUnit
+desk = FittedRun([FittedUnit("tall", 600), FittedUnit("drawers", 450),
+                  FittedUnit("knee", 1100), FittedUnit("drawers", 450)],
+                 upper_units=[UpperUnit(1050, 600, 400, doors=0)],
+                 hinges="blum-clip-top-blumotion-110", runners="blum-tandem-560h")
+```
+
+Frame: the run starts at x = 0 along +X, its wall is y = 0 with the room at
++Y, z = 0 the floor; `FittedRun.place_on(start, direction)` gives the
+`ground` arguments for any wall. `examples/desk_wall.py` is a full desk wall.
+
 ## Planned
 
 Half-blind and sliding dovetails on `Joinery`, bridle, haunched / wedged /

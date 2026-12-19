@@ -217,7 +217,7 @@ def test_ball_bearing_slide_matches_the_datasheet_envelope():
     assert hi[0] - lo[0] == pytest.approx(12.7)  # 1/2" side space
     assert hi[2] - lo[2] == pytest.approx(450.0)
     with pytest.raises(HardwareError, match="Slide length"):
-        BallBearingSlide(475)
+        BallBearingSlide(950)
 
 
 def test_slide_clearances():
@@ -694,3 +694,20 @@ def test_readme_quickstart_runs(capsys):
     code = "\n".join(l for l in code.splitlines() if not l.startswith("show("))
     exec(compile(code, "README quickstart", "exec"), {})
     assert "sheets" in capsys.readouterr().out
+
+
+def test_two_door_base_cabinet_doors_close_flush():
+    # examples/kitchen_base_cabinet.py: both overlay doors closed, coplanar,
+    # on the carcass front (+X face, depth / 2) and side by side across Y
+    from cadbuildr.foundation.math_utils import tf_relative_to_frame
+
+    cab = BaseCabinet(width=800, height=870, depth=560, toe_kick="eu", doors=2)
+    doors = [c for c in cab.components if c.name.value.startswith("door")]
+    assert len(doors) == 2
+    poses = [tf_relative_to_frame(d.frame, cab.frame) for d in doors]
+    (t1, q1), (t2, q2) = poses
+    assert q1 == pytest.approx(q2)  # same orientation: no door swung open
+    assert t1[0] == pytest.approx(560 / 2 + 18 / 2)  # 18 mm door on the front
+    assert t2[0] == pytest.approx(t1[0])
+    assert t1[2] == pytest.approx(t2[2])
+    assert abs(t2[1] - t1[1]) == pytest.approx(397 + 2)  # 397 mm doors, 2 mm gap

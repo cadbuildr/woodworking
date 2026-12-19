@@ -161,6 +161,29 @@ Errors: `CarcassError`, `DoorError`, `HardwareError`, `FurnitureError`
 (bad sizes / options), `JointCollisionError` (two joints on the same wood),
 `ClosureError` (a hinge arm that misses its plate, rails that do not meet).
 
+## Kitchens, fitted runs and vendor hardware
+
+Kitchen → `cadbuildr.woodworking.kitchen.Kitchen(room, run_a, run_b, wall_a, wall_b,
+cabinets=..., hinges=..., runners=...)`, then `fit_checks()`, `cut_list()`, `bom()`.
+L-shaped: run A starts in the corner with `Unit("blind-corner", w)`. Straight
+(galley / kitchenette): `run_b=()`, no blind corner. Unit kinds: base,
+drawers, sink, hob, dishwasher, fridge.
+
+Desk / storage / media wall → `FittedRun([FittedUnit(kind, width), ...],
+upper_units=[UpperUnit(start, width, height, doors)], hinges=..., runners=...)`;
+kinds `tall`, `open`, `base`, `drawers`, `knee` (open space under the top).
+Put a carcass at each end of a knee space (`fitted.top_span`).
+
+Hardware: pass hardware-system ids (`blum-clip-top-blumotion-110`,
+`hettich-sensys-8645i-110`, `hafele-metalla-510-110`; runners
+`blum-tandem-560h`, `hettich-actro-5d-40`, `hafele-matrix-um-a30-sc`,
+`accuride-3832e`...) to `Carcass(hinge_system=..., runner_system=...)`,
+`Kitchen(hinges=..., runners=...)` or `FittedRun(hinges=..., runners=...)`;
+vendor ids need the vendor package imported. Swapping vendors = changing those
+ids; build one swapped variant in the project's tests. Fix fit-check errors
+before showing a design; each error carries a `fix`. Reports:
+`cadbuildr.woodworking.report.checks_html(checks, title, rules=...)`.
+
 ## Placement rules (the validators WILL catch you)
 
 - **One placement per component.** A component is positioned by at most

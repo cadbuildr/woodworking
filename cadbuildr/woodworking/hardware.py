@@ -38,11 +38,10 @@ from cadbuildr.foundation.interfaces import (
     ScrewHead,
     mate_rule,
 )
-from cadbuildr.foundation.library import OneOf, part
+from cadbuildr.foundation.library import Num, OneOf, part
 
 from .standards import (
     BALL_SLIDE_HEIGHT,
-    BALL_SLIDE_LENGTHS,
     BALL_SLIDE_SIDE_SPACE,
     CONFIRMAT,
     HINGE_CUP_DIAMETER,
@@ -153,6 +152,22 @@ def _rect(x0: float, y0: float, x1: float, y1: float) -> list[float]:
 # --------------------------------------------------------------------------- #
 # Shelf pin
 # --------------------------------------------------------------------------- #
+
+
+class CatalogBom:
+    """Mixin: a hardware part placed for a vendor SKU carries that SKU's
+    BOM line (``catalog_bom``, the :func:`cadbuildr.stdlib.catalogs.bom_for`
+    mapping) and hands it to ``cadbuildr-bom`` through ``__bom__``. A
+    part sold with another (the left runner of a runner pair) sets
+    ``billed_with_pair`` and stays off the BOM."""
+
+    catalog_bom = None
+    billed_with_pair = False
+
+    def __bom__(self):
+        if self.billed_with_pair:
+            return {"exclude": True}
+        return dict(self.catalog_bom) if self.catalog_bom else None
 
 
 @part(category="Hardware/Shelf supports", name="Shelf pin 5 mm")
@@ -435,7 +450,7 @@ def plate_setback(overlay: str, door_thickness: float = 18.0) -> float:
         "Inset": dict(overlay="inset"),
     },
 )
-class CupHinge(Part):
+class CupHinge(CatalogBom, Part):
     """Concealed 110° hinge with a 35 mm cup (Blum CLIP top 110°
     compatible), modelled closed [BLUM-CT].
 
@@ -549,7 +564,7 @@ class CupHinge(Part):
     name="Hinge mounting plate",
     configurations={f"{p:g} mm": dict(height=p) for p in HINGE_PLATE_HEIGHTS},
 )
-class HingePlate(Part):
+class HingePlate(CatalogBom, Part):
     """Cruciform mounting plate for 35 mm cup hinges (Blum CLIP
     compatible) [BLUM-CT]: two wings screwed to the cabinet side on the
     37 mm line, 32 mm apart [S32], and a rib the hinge arm clips over.
@@ -607,7 +622,7 @@ class HingePlate(Part):
     name="Ball-bearing drawer slide",
     configurations={f"{l:g} mm": dict(length=l) for l in (350.0, 450.0, 500.0, 550.0)},
 )
-class BallBearingSlide(Part):
+class BallBearingSlide(CatalogBom, Part):
     """Side-mount full-extension ball-bearing slide (Accuride 3832E
     compatible) [ACC-3832], closed: 45.7 mm high, 12.7 mm from the cabinet
     side to the drawer side.
@@ -622,18 +637,15 @@ class BallBearingSlide(Part):
     depths; ball cages not modelled.
 
     Args:
-        length: closed slide length (250…700 mm in 50 mm steps).
+        length: closed slide length (the standard 250…700 mm in 50 mm
+            steps; any length a runner system lists is accepted).
     """
 
-    def __init__(
-        self, length: OneOf[{f"{l:g}": l for l in BALL_SLIDE_LENGTHS}] = 450.0
-    ):
+    def __init__(self, length: Num(min=200, max=900, step=1) = 450.0):
         super().__init__()
         length = float(length)
-        if length not in BALL_SLIDE_LENGTHS:
-            raise HardwareError(
-                f"Slide length {length:g}: choose one of {list(BALL_SLIDE_LENGTHS)}"
-            )
+        if not 200.0 <= length <= 900.0:
+            raise HardwareError(f"Slide length {length:g}: 200…900 mm")
         self.length = length
         h, s, t = BALL_SLIDE_HEIGHT, BALL_SLIDE_SIDE_SPACE, 1.0
         plane = self.xy()
@@ -708,7 +720,7 @@ class BallBearingSlide(Part):
     name="Undermount drawer slide",
     configurations={f"{l:g} mm": dict(length=l) for l in UNDERMOUNT_LENGTHS},
 )
-class UndermountSlide(Part):
+class UndermountSlide(CatalogBom, Part):
     """Concealed undermount runner (Blum TANDEM 563H compatible)
     [BLUM-TAN], closed: the cabinet member is an angle screwed to the
     cabinet side, the drawer member a channel inside the 13 mm space
@@ -723,21 +735,20 @@ class UndermountSlide(Part):
     Estimated: angle 30 × 30 × 1.5 mm, runner channel 24 wide.
 
     Args:
-        length: nominal length (the drawer box length).
+        length: nominal length (the drawer box length; the 9…21" generic
+            lengths, or any length a runner system lists).
         hand: ``left`` or ``right`` cabinet side.
     """
 
     def __init__(
         self,
-        length: OneOf[{f"{l:g}": l for l in UNDERMOUNT_LENGTHS}] = 457.0,
+        length: Num(min=200, max=900, step=1) = 457.0,
         hand: Literal["left", "right"] = "right",
     ):
         super().__init__()
         length = float(length)
-        if length not in UNDERMOUNT_LENGTHS:
-            raise HardwareError(
-                f"Undermount length {length:g}: choose one of {list(UNDERMOUNT_LENGTHS)}"
-            )
+        if not 200.0 <= length <= 900.0:
+            raise HardwareError(f"Undermount length {length:g}: 200…900 mm")
         if hand not in ("left", "right"):
             raise HardwareError("Undermount hand: left or right")
         self.length, self.hand = length, hand
@@ -815,6 +826,7 @@ def slide_clearance(kind: str, opening: float, side_thickness: float) -> float:
 
 __all__ = [
     "BallBearingSlide",
+    "CatalogBom",
     "ConfirmatScrew",
     "CupHinge",
     "HardwareError",
