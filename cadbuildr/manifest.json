@@ -1,8 +1,8 @@
 {
   "version": 1,
   "project": "cadbuildr/woodworking",
-  "commit": "817bd37a2dbc7f596cc967224728e78c080504dd",
-  "builtAt": "2026-12-19T02:14:38Z",
+  "commit": "dc8fb8c8557061eaf2bfda50ae39603c65c8cd1d",
+  "builtAt": "2026-12-19T18:08:32Z",
   "foundation": "0.4.2",
   "renderer": "d41db9e1cc78",
   "default": "base-cabinet",
@@ -14,7 +14,7 @@
       "params": {},
       "kernel": "ironstream",
       "kernelVersion": "0.1.0",
-      "meshCacheKey": "v2:44a3acbb90423611e7d35ec827d18f2b31e1d25a65dd15ea7f2b00f47b348737",
+      "meshCacheKey": "v2:562e528fb9ae922abce1aa6fc7e93bc12c96f63caf3a51827e558bffbae7702b",
       "parts": 35,
       "triangles": 104324,
       "artifacts": {
@@ -31,8 +31,8 @@
         },
         "dag": {
           "url": "base-cabinet/dag.json",
-          "bytes": 647388,
-          "sha256": "d33b89475bb159cce742c5f0f52fb3f421c07558171a78de36af35f96d2ac8dd"
+          "bytes": 647260,
+          "sha256": "e90dcc9abfafa94f2ed77599a35aec1351f1d29d4738eca9baa9865eca9c1126"
         },
         "thumbnail": {
           "url": "base-cabinet/thumbnail.png",
@@ -56,7 +56,7 @@
       "params": {},
       "kernel": "ironstream",
       "kernelVersion": "0.1.0",
-      "meshCacheKey": "v2:ed6b1f91c0417dedf6d51a698b8e7c0088b0f4fae13510f56f97ab73d82d257e",
+      "meshCacheKey": "v2:e55d0d50143a33edb93501ef595d232f2f000cc04f2012d4ab2734a66b847214",
       "parts": 28,
       "triangles": 656,
       "artifacts": {
@@ -73,8 +73,8 @@
         },
         "dag": {
           "url": "bed-frame/dag.json",
-          "bytes": 242906,
-          "sha256": "ccfee7997061d742180f753268fb4910e321ffd34742f8512e24afbc7e09ad50"
+          "bytes": 242904,
+          "sha256": "1d76d4d92e936635d1c8629986eaefc3bc7cdd9648080c1ece28810a896e81b5"
         },
         "thumbnail": {
           "url": "bed-frame/thumbnail.png",
@@ -98,7 +98,7 @@
       "params": {},
       "kernel": "ironstream",
       "kernelVersion": "0.1.0",
-      "meshCacheKey": "v2:1e90b667ad111dc8cfd59073331e791a541824f26397a92407fa6ffd2884e3e4",
+      "meshCacheKey": "v2:d32c12a0977ab0c047201e79b04d961aa83fd866b36701ebda59a0a9cd345372",
       "parts": 6,
       "triangles": 200,
       "artifacts": {
@@ -116,7 +116,7 @@
         "dag": {
           "url": "bookshelf/dag.json",
           "bytes": 67795,
-          "sha256": "53803832a6c91157f4dbe84a4621f36c67b7754efef225137abf634e08f775e3"
+          "sha256": "8a740d7afd4618c60e33c9e974cca5fb1a72d63f625bbe836f801645db306656"
         },
         "thumbnail": {
           "url": "bookshelf/thumbnail.png",
@@ -140,7 +140,7 @@
       "params": {},
       "kernel": "ironstream",
       "kernelVersion": "0.1.0",
-      "meshCacheKey": "v2:35332ae6f5f35b9c6b0ae30e582d8ed3b019419556b89a4c05d59c0a4c5b1d7f",
+      "meshCacheKey": "v2:30cde3c353e1d84a3d5f8647569f1e9e8cbf3fc56a636934855286325abae7ed",
       "parts": 2,
       "triangles": 120,
       "artifacts": {
@@ -158,7 +158,7 @@
         "dag": {
           "url": "box-joint/dag.json",
           "bytes": 43577,
-          "sha256": "23ef07c0910b2efcbbe59665af1bbce0ca4579a72e2cbb9ebc8212ba7bf62c02"
+          "sha256": "7e141c639fac6fdb635e36f4de71ea9056dc4c8252371549e991b8f507dfa45a"
         },
         "thumbnail": {
           "url": "box-joint/thumbnail.png",
@@ -182,7 +182,7 @@
       "params": {},
       "kernel": "ironstream",
       "kernelVersion": "0.1.0",
-      "meshCacheKey": "v2:85ac4192d70c3370c96e7463cc9dac61a81145df796d89c1560836d5ba7d6c85",
+      "meshCacheKey": "v2:b988a9873e9c3dab5b1e10e03740c05a400858fa2155e2355e0cb0dfdc75b4fd",
       "parts": 2,
       "triangles": 24,
       "artifacts": {
@@ -200,7 +200,7 @@
         "dag": {
           "url": "butt/dag.json",
           "bytes": 19558,
-          "sha256": "73e4060da42164b9fdf0ed1795123ba182ac774062b32bb3dead368455afb830"
+          "sha256": "f3d9206da01f8a6603eef952b141673a695c5e9c636aa120a618e9ff6da0e4b7"
         },
         "thumbnail": {
           "url": "butt/thumbnail.png",
@@ -224,7 +224,7 @@
       "params": {},
       "kernel": "ironstream",
       "kernelVersion": "0.1.0",
-      "meshCacheKey": "v2:557306e6b29b3f064bdfd99b51268ece14616699f68b639b8c07a01e2d164f8e",
+      "meshCacheKey": "v2:abbc988bea34dcd1272919c31b08977bdabee25a1e4c28b9b08de09b42db3ae8",
       "parts": 2,
       "triangles": 56,
       "artifacts": {
@@ -242,7 +242,7 @@
         "dag": {
           "url": "cross-lap/dag.json",
           "bytes": 26954,
-          "sha256": "cc857e07b7d082b4fd9c694ad19476b663bc3f000f1aeddc1a14689508a44f7a"
+          "sha256": "12913fdc766620e2f4a0727b49c769a330388b815f683a58f567ca553a875f23"
         },
         "thumbnail": {
           "url": "cross-lap/thumbnail.png",
@@ -266,7 +266,7 @@
       "params": {},
       "kernel": "ironstream",
       "kernelVersion": "0.1.0",
-      "meshCacheKey": "v2:7f7dec1979181a6febb97c5b5677c8ed4f90eafb329ddbbeaca77203bacd6e0f",
+      "meshCacheKey": "v2:95cfcf7d66621e7f96a9e080add779908501a505b0198b9c8ff7f65c303b7e76",
       "parts": 2,
       "triangles": 40,
       "artifacts": {
@@ -284,7 +284,7 @@
         "dag": {
           "url": "dado/dag.json",
           "bytes": 24487,
-          "sha256": "e9be3eb944bf2731cbda05dbeb0cd79c6f57c9954b7a1667c0d085d62a369303"
+          "sha256": "9fe62d2a5033099ea48f8c01b078a1901393978dc9cf4708e364de7500696ab1"
         },
         "thumbnail": {
           "url": "dado/thumbnail.png",
@@ -308,7 +308,7 @@
       "params": {},
       "kernel": "ironstream",
       "kernelVersion": "0.1.0",
-      "meshCacheKey": "v2:27fe8091f1956c8d6c7e55349cb71ee2cfa1079ac7ccf017972e219906557deb",
+      "meshCacheKey": "v2:a2059dae1eb2b3ebb5c70414afbeedccfe415ca7be34cea0f74a8c6b6bf1f50c",
       "parts": 4,
       "triangles": 1552,
       "artifacts": {
@@ -326,7 +326,7 @@
         "dag": {
           "url": "doweled-butt/dag.json",
           "bytes": 38952,
-          "sha256": "55c03dcd11e317e110245cca0fc35c2d1c9c669ff98ed8d6bf1ccd7efb52f41d"
+          "sha256": "b6054f3df713cf211462b011b258ef7843fd4d299fc5648e014be1abe47a5eb1"
         },
         "thumbnail": {
           "url": "doweled-butt/thumbnail.png",
@@ -350,7 +350,7 @@
       "params": {},
       "kernel": "ironstream",
       "kernelVersion": "0.1.0",
-      "meshCacheKey": "v2:834ee4c03778ea9850c5d514bf52b12375b0e69bcbd0b0cf318719a3559c8e13",
+      "meshCacheKey": "v2:ae3d86a33e1b3e00d2a9f8c1289a270b1c39590e152950e46c6c242b351b4459",
       "parts": 5,
       "triangles": 508,
       "artifacts": {
@@ -368,7 +368,7 @@
         "dag": {
           "url": "drawer-box/dag.json",
           "bytes": 106389,
-          "sha256": "5acdf183c40466a19d6b1259cc48cbd1740344ffd6b2402a2d32185e53993d74"
+          "sha256": "589f32c76ce3de9c3e587cd6b157a99a75142ea743d32e06d2175b423b12c920"
         },
         "thumbnail": {
           "url": "drawer-box/thumbnail.png",
@@ -392,7 +392,7 @@
       "params": {},
       "kernel": "ironstream",
       "kernelVersion": "0.1.0",
-      "meshCacheKey": "v2:2c195bed63b76b0a2ef0463cc8c67c70a475612fb82ce4cb91256f8cce138d51",
+      "meshCacheKey": "v2:4e21907171fb2d4856a95221705cc0ad27be7d4bb7b1c9c0f927e74eaea7dfe2",
       "parts": 2,
       "triangles": 24,
       "artifacts": {
@@ -410,7 +410,7 @@
         "dag": {
           "url": "edge/dag.json",
           "bytes": 20717,
-          "sha256": "88a1bb79e779b1d9fa836641386d4866fad85cbb446814621339ae68a3fac432"
+          "sha256": "e40bdf1323311e4b8c9dac0142e685752a5297c0eb1a58018dd1773fca8f8566"
         },
         "thumbnail": {
           "url": "edge/thumbnail.png",
@@ -434,7 +434,7 @@
       "params": {},
       "kernel": "ironstream",
       "kernelVersion": "0.1.0",
-      "meshCacheKey": "v2:7fe8590c08b5dc3d4214fcd5713c597b73f2f9a5f3a310e463218cf170b5f095",
+      "meshCacheKey": "v2:58371c9e671750c7c9cf97f7c55c90c012b7d934b98d48dd129f5b3dd2a11231",
       "parts": 2,
       "triangles": 40,
       "artifacts": {
@@ -452,7 +452,7 @@
         "dag": {
           "url": "end-lap/dag.json",
           "bytes": 26136,
-          "sha256": "9b56c69d856601be345637c54589470d6b3fce4c3cf4bcd39eb9ce0583bab100"
+          "sha256": "2503fc10329658cab1ac3ddf4761d83c3973244c1eb5323d6dcf89623e81815f"
         },
         "thumbnail": {
           "url": "end-lap/thumbnail.png",
@@ -476,7 +476,7 @@
       "params": {},
       "kernel": "ironstream",
       "kernelVersion": "0.1.0",
-      "meshCacheKey": "v2:48ccb5e9c6e0684766c70c9bc3ce1b3a4753cebeeff6b337dbc2d484bebbae6e",
+      "meshCacheKey": "v2:93833a28a85cefe925537ce356d6a5a4b015739e02d3e66dd868a1a3663b5b2b",
       "parts": 4,
       "triangles": 368,
       "artifacts": {
@@ -494,7 +494,7 @@
         "dag": {
           "url": "finger-box/dag.json",
           "bytes": 64668,
-          "sha256": "501371c12460e753cb333f0a64606ef57e582a46f811cf030e240e41417284d2"
+          "sha256": "dd32a92cf01b5ce3579b916e0e386c0d88e89ab18c3aa8afb6f1bcfee57313eb"
         },
         "thumbnail": {
           "url": "finger-box/thumbnail.png",
@@ -518,7 +518,7 @@
       "params": {},
       "kernel": "ironstream",
       "kernelVersion": "0.1.0",
-      "meshCacheKey": "v2:eafbaa4c46fa56b1642b3b9ce3c51cd8e8d83620c412266ccc078ed35c40ede9",
+      "meshCacheKey": "v2:d45e9d697fcb1d06996db777001711bdd2f6e05cff9392f2da892aab2ef0966e",
       "parts": 4,
       "triangles": 48,
       "artifacts": {
@@ -536,7 +536,7 @@
         "dag": {
           "url": "miter-frame/dag.json",
           "bytes": 47803,
-          "sha256": "b34de0ac49bb462d8f5a3ccfe4a24a32f36f5154ba719dc263b4df2e13986eee"
+          "sha256": "5a38ff337f41bcefe29237c10f164aba0f93a375f43f6b3d2a608e57be9d10d0"
         },
         "thumbnail": {
           "url": "miter-frame/thumbnail.png",
@@ -560,7 +560,7 @@
       "params": {},
       "kernel": "ironstream",
       "kernelVersion": "0.1.0",
-      "meshCacheKey": "v2:8bf9218f6d5adb7a6b363c56b39383f44d411c93d19f8c26b59ac1c1b32df1c6",
+      "meshCacheKey": "v2:d8d3a97aa978b8826809cdb7ed2c1da616f7f00c8630aaf39f3826b773f2b8d8",
       "parts": 2,
       "triangles": 32,
       "artifacts": {
@@ -578,7 +578,7 @@
         "dag": {
           "url": "mitered-butt/dag.json",
           "bytes": 24230,
-          "sha256": "33e06e67fe98d38046c36ac47019725ef0f84b36a2b941b7f9e116788b01732b"
+          "sha256": "7bff1c49ef73fb1f95ffea09d2e3cb453504fe6f6ae391ac61d02658a2d63de7"
         },
         "thumbnail": {
           "url": "mitered-butt/thumbnail.png",
@@ -602,7 +602,7 @@
       "params": {},
       "kernel": "ironstream",
       "kernelVersion": "0.1.0",
-      "meshCacheKey": "v2:4bbf3796431ad917a1670a7cc6b05258a9bd13703a885122e1a3bfa77a3eac4a",
+      "meshCacheKey": "v2:16fd7e9e622fca0d39e922d1eab1c6d068d6ca893dc1002159ea72cb07c8da03",
       "parts": 2,
       "triangles": 56,
       "artifacts": {
@@ -620,7 +620,7 @@
         "dag": {
           "url": "mortise-and-tenon/dag.json",
           "bytes": 36595,
-          "sha256": "2c71036aaa07f0d6b9a982068858f68b662d12f1dcdfcf47414a7d4688776541"
+          "sha256": "1b5273a74a20749c0a47f617d09196bcc68922f84e71722889e88b847f3cf26a"
         },
         "thumbnail": {
           "url": "mortise-and-tenon/thumbnail.png",
@@ -644,7 +644,7 @@
       "params": {},
       "kernel": "ironstream",
       "kernelVersion": "0.1.0",
-      "meshCacheKey": "v2:d83424f740b4b9ed80be0027f17215b1814b82a7c6b80c42890d378b1405042f",
+      "meshCacheKey": "v2:63c3f69332eceda442e94982f1facb845bb63afe4f0c4e3cdcbfe135bfafed53",
       "parts": 2,
       "triangles": 1064,
       "artifacts": {
@@ -662,7 +662,7 @@
         "dag": {
           "url": "pocket-hole/dag.json",
           "bytes": 32544,
-          "sha256": "8851aaa48066f82d60d7eb4134a346a20d85a096e0d239eaed6b911b9371c14d"
+          "sha256": "59b2626665455cc8e21afa46a746527913ca3de0f1b72bdff02f72b520ec0ad0"
         },
         "thumbnail": {
           "url": "pocket-hole/thumbnail.png",
@@ -686,7 +686,7 @@
       "params": {},
       "kernel": "ironstream",
       "kernelVersion": "0.1.0",
-      "meshCacheKey": "v2:1c96cb8d8c585b95379e51527d97700c3e57f07f8b53e92046a4590e82f89b46",
+      "meshCacheKey": "v2:4b5b328a5d27919505885aecca3754b83355c76b8233051e46cb21a718ac82e0",
       "parts": 2,
       "triangles": 32,
       "artifacts": {
@@ -704,7 +704,7 @@
         "dag": {
           "url": "rabbet/dag.json",
           "bytes": 24384,
-          "sha256": "812ebecbd1a133e0f1df5e04c2226520eef40dda757b079ad383c34077aabcf9"
+          "sha256": "1aa9890c9058349e8cce02b1a08db6beb4cad13df84bf345d9b7a431c92b50cb"
         },
         "thumbnail": {
           "url": "rabbet/thumbnail.png",
@@ -728,7 +728,7 @@
       "params": {},
       "kernel": "ironstream",
       "kernelVersion": "0.1.0",
-      "meshCacheKey": "v2:4576a9209f038a51482959a2de5c3c602a44c6094b85892617f2ebc02f3ac330",
+      "meshCacheKey": "v2:a4648ee871153d3a7b7a8a525d03a2d25ef92356ac63a6a804fd263fadf5a064",
       "parts": 2,
       "triangles": 56,
       "artifacts": {
@@ -746,7 +746,7 @@
         "dag": {
           "url": "sliding-dovetail/dag.json",
           "bytes": 30833,
-          "sha256": "14e17412b1e1da1d3f94dc0c4b29e51976286409d4dbc2e5647bff8f32a50ea8"
+          "sha256": "dffdb0d9412ebfa8553aa21198e9f46c1d2ddb929b291ccfae26822b81911f34"
         },
         "thumbnail": {
           "url": "sliding-dovetail/thumbnail.png",
@@ -770,7 +770,7 @@
       "params": {},
       "kernel": "ironstream",
       "kernelVersion": "0.1.0",
-      "meshCacheKey": "v2:a29af1ed0aae6ef1ac45a108d263a83d9274560427e953ef58b64b493e6685d8",
+      "meshCacheKey": "v2:6074ae055a2436e2257ea9e6ac2f1e4a062f0d46abb3306635feef9f3ea9a4d5",
       "parts": 3,
       "triangles": 100,
       "artifacts": {
@@ -788,7 +788,7 @@
         "dag": {
           "url": "table-corner/dag.json",
           "bytes": 42797,
-          "sha256": "a04bd6dd3b1f8f9220d8451f381a2a89ef0e6859f2997896013cec163791dceb"
+          "sha256": "59ae54ad33760421b4defc65c03dce54e8bddcc39a093d8aa22345b9526c41ef"
         },
         "thumbnail": {
           "url": "table-corner/thumbnail.png",
@@ -812,7 +812,7 @@
       "params": {},
       "kernel": "ironstream",
       "kernelVersion": "0.1.0",
-      "meshCacheKey": "v2:494a672544e6f5bcc4f6034e7124da60fec74ff933a9ae1e8c47ca92c7cb8b40",
+      "meshCacheKey": "v2:3ec4b3ad54927dc2873963fe0fda82e467162a66c60be0663a5eff3d93a5333e",
       "parts": 9,
       "triangles": 364,
       "artifacts": {
@@ -830,7 +830,7 @@
         "dag": {
           "url": "table-frame/dag.json",
           "bytes": 113746,
-          "sha256": "d424a38c5b253420aa02fbd9597a66718c4f4d7b67308230dc0782cc58a01e0d"
+          "sha256": "d669346d8f18ecf9e1bda5e966cf4c5725620d3060c0055542e465bb973e46eb"
         },
         "thumbnail": {
           "url": "table-frame/thumbnail.png",
@@ -854,7 +854,7 @@
       "params": {},
       "kernel": "ironstream",
       "kernelVersion": "0.1.0",
-      "meshCacheKey": "v2:56532fe7631ce885018bd8b6734d092468b331abb889db4a72569edeb59d2e79",
+      "meshCacheKey": "v2:094c24d01d5598ef464337719c9fb1c02e497f0c8ce5d1b00e580545b9fbfa86",
       "parts": 2,
       "triangles": 120,
       "artifacts": {
@@ -872,7 +872,7 @@
         "dag": {
           "url": "through-dovetail/dag.json",
           "bytes": 41642,
-          "sha256": "65dec2c991a4359469391dfbbc0db97cad5942e07cf3082fae1f9670a41c8a75"
+          "sha256": "8334d1531201ab11d25c6ef3e5ad83f914cb4f2e97e2fcf76d093aded0765d13"
         },
         "thumbnail": {
           "url": "through-dovetail/thumbnail.png",
@@ -896,7 +896,7 @@
       "params": {},
       "kernel": "ironstream",
       "kernelVersion": "0.1.0",
-      "meshCacheKey": "v2:9bfef16e1198f4962a907be44e9e37280e2324239939dd6b10b80028429defab",
+      "meshCacheKey": "v2:f22af0aec5f20c4186be64038854bb5b5731ccb5f2da644bf2561d7388790a6b",
       "parts": 2,
       "triangles": 56,
       "artifacts": {
@@ -914,7 +914,7 @@
         "dag": {
           "url": "tongue-and-groove/dag.json",
           "bytes": 33898,
-          "sha256": "1f60941d9b63cb80690ebfcf5a57c3ac482143b45b6b3bc68edee9abebe3fbec"
+          "sha256": "fd06ec955daff9bf3d35d1364442bceb83e0d69158d82330b289f0540888f3ff"
         },
         "thumbnail": {
           "url": "tongue-and-groove/thumbnail.png",
