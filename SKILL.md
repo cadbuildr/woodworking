@@ -1,6 +1,6 @@
 ---
 name: cadbuildr-woodworking
-description: How to build wood structures with cadbuildr.woodworking — stock (Beam, Board, Lumber, Panel), the Joinery interface (mortise & tenon, dado, box corner, miter, dovetail, butt with confirmat/Minifix/pocket screws), 32 mm-system cabinets (carcasses, hinges, slides, doors, drawers), furniture (desk, dining table and chair, bed frame), cut lists with sheet nesting and edge banding, placement rules, and the errors its validators raise.
+description: "Covers cadbuildr.woodworking: stock, joinery (tenons, dados, miters, dovetails), cabinets, furniture, kitchens, cut lists. Read before any wood build."
 ---
 
 # cadbuildr-woodworking
@@ -10,12 +10,34 @@ pocket screws) on top of `cadbuildr.foundation`. Joints CUT the wood
 (pockets, shoulders, slots) and PLACE the components — you never position
 joined parts by hand.
 
+## Quick start
+
+`pip install cadbuildr-woodworking`
+
 ```python
 from cadbuildr.foundation import show
-from cadbuildr.woodworking import Beam, Board, Joinery, Lumber, Panel
+from cadbuildr.woodworking import (
+    Beam, Board, Lumber, Panel, Joinery,        # stock + the joinery API
+    TableFrame, Bookshelf, Carcass,             # ready-made projects
+    screwed_overlap, pocket_screw, cut_list, format_cut_list,
+)
+
+table = TableFrame(length=1200, width=700, height=740)
+print(format_cut_list(cut_list(table)))   # rows: qty, section, length
+show(table)
 ```
 
-## Start from a project when one fits
+Gotchas:
+
+- `face(...).at(dist, from_="a")`: `from_` is required.
+- Nominal lumber is not actual size: `Lumber("2x4", 2400)`, never
+  `Beam(50.8, 101.6, …)`.
+- One placement per component: joints place parts; never `translate()` a
+  joined part. Two tenons into one post at one height collide: stagger them.
+- Instantiate / `J.build(...)` in Python first (if it raises, the viewer
+  shows nothing), then `show(...)` and count legs, rails and shelves.
+
+## Ready-made projects: tables, shelves, frames, boxes
 
 Configurable assemblies built only from joinery — instantiate, tweak the
 inputs, `show(...)`. Read their source (`cadbuildr/woodworking/projects.py`)
@@ -28,13 +50,6 @@ as the worked pattern for anything similar.
 | picture / mirror frame | `PictureFrame(outer_width, outer_height, moulding, depth)` (45° miters) |
 | box, drawer box, toolbox sides | `FingerJointBox(length, width, height, thickness, fingers)` |
 
-```python
-from cadbuildr.woodworking import TableFrame, cut_list, format_cut_list
-table = TableFrame(length=1200, width=700, height=740)
-print(format_cut_list(cut_list(table)))   # rows: qty, section, length
-show(table)
-```
-
 ## Stock: buy-by-name sizes
 
 - `Beam(width, height, length)` — any rectangular section.
@@ -45,9 +60,7 @@ show(table)
   edge_banding="front")` — sheet goods (`'3/4" ply'`, `"mdf"`, …).
 - `Dowel(diameter, length)` — pins (`DOWEL_SIZES`: `"8x40"`…).
 
-Never type 2x4 as `Beam(50.8, 101.6, …)`: nominal ≠ actual. Use `Lumber`.
-
-## Beam
+## Beam ends and faces
 
 `Beam(width, height, length)` — length runs along local **z**.
 
@@ -56,7 +69,7 @@ Never type 2x4 as `Beam(50.8, 101.6, …)`: nominal ≠ actual. Use `Lumber`.
 - A face location: `beam.face("px").at(dist, from_="a")` — `from_` is
   **required** ("a" or "b": which end you measure `dist` from).
 
-## Two API levels — pick by joint count
+## Joinery: one-liners vs `Joinery`, by joint count
 
 1. **One-liners** (`from cadbuildr.woodworking import mortise_and_tenon,
    cross_lap, end_lap`) — for a SINGLE illustrative joint:
@@ -117,73 +130,6 @@ case = J.build(ground=left)
 side face as wide as the shelf's `thickness`. Both sides stand the same
 way up whichever shelf end you use.
 
-## Cabinets and furniture (32 mm system)
-
-Start from these before hand-building a cabinet: they line-bore, groove,
-drill every fastener and hang the fronts on real hardware.
-
-| Want | Use |
-|---|---|
-| kitchen base / wall / pantry cabinet | `BaseCabinet(...)`, `WallCabinet(...)`, `TallCabinet(...)` (presets: US 24", EU 600…) |
-| any carcass | `Carcass(width, height, depth, kind="base"/"wall"/"tall", material="18 mm birch ply", back="groove"/"rabbet"/"none", joinery="confirmat"/"minifix"/"dado", toe_kick="us"/"eu"/"none", shelves=1, front="doors"/"drawers"/"none")` |
-| doors | `front="doors", doors=1/2, door_style="slab"/"shaker", overlay="full"/"half"/"inset"` |
-| drawers | `front="drawers", drawers=3, slide="ball-bearing"/"undermount", drawer_joinery="dovetail"/"dado"` |
-| open bookcase | `Bookcase(width, height, depth, shelves=4)` |
-| desk / dining table / chair | `Desk(length, width)` (740 mm), `DiningTable(seats=6)`, `DiningChair()` |
-| bed | `BedFrame("Queen (US)")`, `BedFrame("EU 160x200")` — opening = mattress + 10 mm |
-| loose parts | `SlabDoor`, `ShakerDoor`, `DrawerBox`, `DrawerFront`, `FaceFrame`, `CupHinge`, `HingePlate`, `BallBearingSlide`, `UndermountSlide`, `ConfirmatScrew`, `MinifixHousing`, `MinifixBolt`, `ShelfPin` |
-
-Sizing helpers: `hinge_overlay(overlay, C=5, plate=0)` (FA = C + 11 / 1.5 / −7 − P),
-`door_size(opening_w, opening_h, overlay, doors=1)`,
-`slide_clearance("ball-bearing", opening, side_t)` (opening − 25.4) or
-`"undermount"` (inside = opening − 42). Data and sources: `cadbuildr.woodworking.standards`.
-
-Carcass frame: +X front, +Y right, +Z up, left side grounded. Parts by role:
-`cab.sides`, `.bottom`, `.top`, `.stretchers`, `.back`, `.kick_board`,
-`.shelves`, `.pins`, `.doors`, `.hinges`, `.plates`, `.drawers`,
-`.drawer_fronts`, `.slides`, `.screws`.
-
-Carcass joints by hand: `j.butt(panel.end("b"), side.face("py").at(z, from_="a"), ButtSpec(fastener="confirmat"))`
-(`cross=False` runs the board along the face; `across=` shifts it toward the
-front). Dovetails: `j.dovetail(a.end("b").inside("ny"), b.end("a").inside("ny"), DovetailSpec(count=3, slope=1/8, tails="a"))`.
-
-Buying list:
-
-```python
-from cadbuildr.woodworking import cut_list, nest_sheets, format_sheets, edge_banding_bom, hardware_bom
-rows = cut_list(cab)
-print(format_sheets(nest_sheets(rows, sheet=(2440, 1220), kerf=4)))  # grain along 2440 for ply
-edge_banding_bom(rows)   # tape per material: thickness + 4 mm wide, +25 mm per edge
-hardware_bom(cab)        # {"CupHinge (full overlay)": 2, "ShelfPin": 4, ...}
-```
-
-Errors: `CarcassError`, `DoorError`, `HardwareError`, `FurnitureError`
-(bad sizes / options), `JointCollisionError` (two joints on the same wood),
-`ClosureError` (a hinge arm that misses its plate, rails that do not meet).
-
-## Kitchens, fitted runs and vendor hardware
-
-Kitchen → `cadbuildr.woodworking.kitchen.Kitchen(room, run_a, run_b, wall_a, wall_b,
-cabinets=..., hinges=..., runners=...)`, then `fit_checks()`, `cut_list()`, `bom()`.
-L-shaped: run A starts in the corner with `Unit("blind-corner", w)`. Straight
-(galley / kitchenette): `run_b=()`, no blind corner. Unit kinds: base,
-drawers, sink, hob, dishwasher, fridge.
-
-Desk / storage / media wall → `FittedRun([FittedUnit(kind, width), ...],
-upper_units=[UpperUnit(start, width, height, doors)], hinges=..., runners=...)`;
-kinds `tall`, `open`, `base`, `drawers`, `knee` (open space under the top).
-Put a carcass at each end of a knee space (`fitted.top_span`).
-
-Hardware: pass hardware-system ids (`blum-clip-top-blumotion-110`,
-`hettich-sensys-8645i-110`, `hafele-metalla-510-110`; runners
-`blum-tandem-560h`, `hettich-actro-5d-40`, `hafele-matrix-um-a30-sc`,
-`accuride-3832e`...) to `Carcass(hinge_system=..., runner_system=...)`,
-`Kitchen(hinges=..., runners=...)` or `FittedRun(hinges=..., runners=...)`;
-vendor ids need the vendor package imported. Swapping vendors = changing those
-ids; build one swapped variant in the project's tests. Fix fit-check errors
-before showing a design; each error carries a `fix`. Reports:
-`cadbuildr.woodworking.report.checks_html(checks, title, rules=...)`.
-
 ## Placement rules (the validators WILL catch you)
 
 - **One placement per component.** A component is positioned by at most
@@ -212,12 +158,6 @@ before showing a design; each error carries a `fix`. Reports:
 | `pocket_screw: ... too thin for a pocket hole` | stock under 12 mm: glue + pins, a biscuit, or a dado instead |
 | `CutListError: A ... mm piece does not fit` | longer `stock_length`, or split the member (scarf joint) |
 | `Part.translate() takes 2 positional arguments` | pass one list: `translate([x, y, z])` |
-
-## Verify before you claim success
-
-Instantiate/`J.build(...)` in Python first — if it raises, the viewer
-shows nothing. Then `show(...)` and confirm the render matches what was
-asked (count legs/rails/shelves).
 
 ## Slat construction: Board + screwed_overlap + WoodScrew
 
@@ -252,6 +192,134 @@ screwed_overlap(assembly, slat, rail, at_board=60, at_rail=90,
 - `Board(width, thickness, length)` is flat stock (a wide thin Beam):
   `top()`/`bottom()` are the broad faces, `edge()` the narrow sides.
 
+## Pocket screws (face frames, carcasses, quick furniture)
+
+```python
+from cadbuildr.stdlib.fasteners import WoodScrew
+from cadbuildr.woodworking import Board, pocket_screw, pocket_screw_length
+
+stile, rail = Board(50, 19, 600), Board(50, 19, 300)
+assembly.add_component(stile)
+pocket_screw(assembly, rail, stile, face="px", at=300, end="a",
+             screw_factory=lambda: WoodScrew("8", pocket_screw_length(19)))
+```
+
+Places the rail's end against the stile face (`join=True`), cuts the
+stepped pockets in the rail's hidden face (`pocket_face="ny"`), the pilots
+exit the end grain at mid-thickness, and one screw per pocket goes in.
+Omit `screw_factory` for holes only.
+
+## Cut list and buying stock
+
+```python
+from cadbuildr.woodworking import cut_list, format_cut_list, optimize_lengths
+rows = cut_list(assembly)                 # walks nested groups too
+print(format_cut_list(rows))              # #, Qty, Stock, Material, T, W, L, Banding
+boards = optimize_lengths(rows, stock_length=2400, kerf=3, section=(38, 89))
+print(len(boards), "boards of 2.4 m 2x4")
+```
+
+Lengths are rough stock (tenons included). Panels report edge-banding mm.
+
+## Cabinets and furniture (32 mm system)
+
+Start from these before hand-building a cabinet: they line-bore, groove,
+drill every fastener and hang the fronts on real hardware.
+
+| Want | Use |
+|---|---|
+| kitchen base / wall / pantry cabinet | `BaseCabinet(...)`, `WallCabinet(...)`, `TallCabinet(...)` (presets: US 24", EU 600…) |
+| any carcass | `Carcass(width, height, depth, kind="base"/"wall"/"tall", material="18 mm birch ply", back="groove"/"rabbet"/"none", joinery="confirmat"/"minifix"/"dado", toe_kick="us"/"eu"/"none", shelves=1, front="doors"/"drawers"/"none", hinge_system=..., runner_system=...)` |
+| doors | `front="doors", doors=1/2, door_style="slab"/"shaker", overlay="full"/"half"/"inset"` (slab hinge count comes from the hinge system) |
+| drawers | `front="drawers", drawers=3, slide="ball-bearing"/"undermount", drawer_joinery="dovetail"/"dado", runner_system=...` |
+| open bookcase | `Bookcase(width, height, depth, shelves=4)` |
+| desk / dining table / chair | `Desk(length, width)` (740 mm), `DiningTable(seats=6)`, `DiningChair()` |
+| bed | `BedFrame("Queen (US)")`, `BedFrame("EU 160x200")` — opening = mattress + 10 mm |
+| loose parts | `SlabDoor`, `ShakerDoor`, `DrawerBox`, `DrawerFront`, `FaceFrame`, `CupHinge`, `HingePlate`, `BallBearingSlide`, `UndermountSlide`, `ConfirmatScrew`, `MinifixHousing`, `MinifixBolt`, `ShelfPin` |
+
+Sizing helpers: `hinge_overlay(overlay, C=5, plate=0)` (FA = C + 11 / 1.5 / −7 − P),
+`door_size(opening_w, opening_h, overlay, doors=1)`,
+`slide_clearance("ball-bearing", opening, side_t)` (opening − 25.4) or
+`"undermount"` (inside = opening − 42). `Carcass` does not call
+`door_size`, `hinge_overlay` or `plate_setback` any more: it reads its hinge
+and runner systems (see Hardware systems below). Data and sources:
+`cadbuildr.woodworking.standards`.
+
+Carcass frame: +X front, +Y right, +Z up, left side grounded. Parts by role:
+`cab.sides`, `.bottom`, `.top`, `.stretchers`, `.back`, `.kick_board`,
+`.shelves`, `.pins`, `.doors`, `.hinges`, `.plates`, `.drawers`,
+`.drawer_fronts`, `.slides`, `.screws`.
+
+Carcass joints by hand: `j.butt(panel.end("b"), side.face("py").at(z, from_="a"), ButtSpec(fastener="confirmat"))`
+(`cross=False` runs the board along the face; `across=` shifts it toward the
+front). Dovetails: `j.dovetail(a.end("b").inside("ny"), b.end("a").inside("ny"), DovetailSpec(count=3, slope=1/8, tails="a"))`.
+
+Buying list:
+
+```python
+from cadbuildr.woodworking import cut_list, nest_sheets, format_sheets, edge_banding_bom, hardware_bom
+rows = cut_list(cab)
+print(format_sheets(nest_sheets(rows, sheet=(2440, 1220), kerf=4)))  # grain along 2440 for ply
+edge_banding_bom(rows)   # tape per material: thickness + 4 mm wide, +25 mm per edge
+hardware_bom(cab)        # {"CupHinge (full overlay)": 2, "ShelfPin": 4, ...}
+```
+
+Errors: `CarcassError`, `DoorError`, `HardwareError`, `FurnitureError`
+(bad sizes / options), `JointCollisionError` (two joints on the same wood),
+`ClosureError` (a hinge arm that misses its plate, rails that do not meet).
+
+## Kitchens
+
+```python
+from cadbuildr.woodworking.kitchen import Kitchen, Room, Unit, WallUnit
+k = Kitchen(
+    Room(wall_a=3600, wall_b=2800),                       # walls: lengths from the corner
+    [Unit("blind-corner", 1000), Unit("hob", 600), Unit("fridge", 600)],   # run A, from the corner
+    [Unit("dishwasher", 600), Unit("sink", 800, doors=2)],                 # run B, after the corner filler
+    wall_a=[WallUnit(1000, 600)],                         # optional wall units: WallUnit(start, width)
+    cabinets="eu-frameless", hinges="generic", runners="generic-undermount",
+)
+k.fit_checks(); k.cut_list(); k.bom()
+```
+
+- `Room(wall_a, wall_b, ceiling=2500, windows_a=(), windows_b=(), services=())`:
+  wall lengths in mm from the corner; `Opening(start, width, sill, height)`
+  and `Service(kind, wall, at)` describe windows and water / waste / power.
+- Run A must start with `Unit("blind-corner", w)`. Unit kinds: `base`,
+  `drawers`, `sink`, `hob`, `dishwasher`, `fridge`, `blind-corner`.
+- `wall_a` / `wall_b` take `WallUnit(start, width)` lists, not lengths.
+- `Kitchen(..., cabinets=..., hinges=..., runners=...)` takes system ids.
+  Vendor ids need the vendor catalog package installed; the Blum and IKEA
+  catalogs are not published yet.
+- `fit_checks()` returns issues; each carries a `fix`. Fix them before
+  showing a kitchen. `cut_list()` and `bom()` are the outputs.
+
+Hardware for a plain carcass works the same way: pass a hardware-system id
+to `Carcass(hinge_system=..., runner_system=...)`.
+
+### Kitchens, fitted runs and vendor hardware
+
+Kitchen → `cadbuildr.woodworking.kitchen.Kitchen(room, run_a, run_b, wall_a, wall_b,
+cabinets=..., hinges=..., runners=...)`, then `fit_checks()`, `cut_list()`, `bom()`.
+L-shaped: run A starts in the corner with `Unit("blind-corner", w)`. Straight
+(galley / kitchenette): `run_b=()`, no blind corner. Unit kinds: base,
+drawers, sink, hob, dishwasher, fridge.
+
+Desk / storage / media wall → `FittedRun([FittedUnit(kind, width), ...],
+upper_units=[UpperUnit(start, width, height, doors)], hinges=..., runners=...)`;
+kinds `tall`, `open`, `base`, `drawers`, `knee` (open space under the top).
+Put a carcass at each end of a knee space (`fitted.top_span`).
+
+Hardware: pass hardware-system ids (`blum-clip-top-blumotion-110`,
+`hettich-sensys-8645i-110`, `hafele-metalla-510-110`; runners
+`blum-tandem-560h`, `hettich-actro-5d-40`, `hafele-matrix-um-a30-sc`,
+`accuride-3832e`...) to `Carcass(hinge_system=..., runner_system=...)`,
+`Kitchen(hinges=..., runners=...)` or `FittedRun(hinges=..., runners=...)`;
+vendor ids need the vendor package imported. Swapping vendors = changing those
+ids; build one swapped variant in the project's tests. Fix fit-check errors
+before showing a design; each error carries a `fix`. Reports:
+`cadbuildr.woodworking.report.checks_html(checks, title, rules=...)`.
+
 ## Hierarchical assemblies: one subassembly per functional group
 
 Anything with 5+ parts must read like the object in the part tree —
@@ -284,35 +352,6 @@ screwed_overlap(chair, stringer, rear_left, ..., join=False)
 - ORDER MATTERS: `chair.add_component(group)` BEFORE any top-level
   joint that references the group's parts (anchor frames must chain).
 - Full worked example: `examples/adirondack_chair.py` in this package.
-
-## Pocket screws (face frames, carcasses, quick furniture)
-
-```python
-from cadbuildr.stdlib.fasteners import WoodScrew
-from cadbuildr.woodworking import Board, pocket_screw, pocket_screw_length
-
-stile, rail = Board(50, 19, 600), Board(50, 19, 300)
-assembly.add_component(stile)
-pocket_screw(assembly, rail, stile, face="px", at=300, end="a",
-             screw_factory=lambda: WoodScrew("8", pocket_screw_length(19)))
-```
-
-Places the rail's end against the stile face (`join=True`), cuts the
-stepped pockets in the rail's hidden face (`pocket_face="ny"`), the pilots
-exit the end grain at mid-thickness, and one screw per pocket goes in.
-Omit `screw_factory` for holes only.
-
-## Cut list and buying stock
-
-```python
-from cadbuildr.woodworking import cut_list, format_cut_list, optimize_lengths
-rows = cut_list(assembly)                 # walks nested groups too
-print(format_cut_list(rows))              # #, Qty, Stock, Material, T, W, L, Banding
-boards = optimize_lengths(rows, stock_length=2400, kerf=3, section=(38, 89))
-print(len(boards), "boards of 2.4 m 2x4")
-```
-
-Lengths are rough stock (tenons included). Panels report edge-banding mm.
 
 ## Cutting geometry no joint makes
 
