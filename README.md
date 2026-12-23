@@ -1,41 +1,19 @@
-# cadbuildr.woodworking
+# cadbuildr-woodworking
 
-## Summary
+Design wood pieces and kitchens on CADbuildr Foundation: the joints cut and place the wood, the cabinets are drilled for real hardware, and you get the boards and parts to buy.
 
-Wood joinery and cabinetry on CADbuildr foundation: stock, joints that cut and place the wood, 32 mm-system carcasses with real hardware, doors, drawers, furniture, cut lists and sheet nesting.
-
-## Tags
-
-cad, python, wood, joinery, joints, furniture, cabinetry, 32mm-system, cut-list, library
-
-## Status
-
-yellow — joints and cabinetry complete; joints not yet on foundation typed interfaces
-
-## Guidelines
-
-- Joints consume explicit sites (`beam.end("b")`, `face.at(d, from_="a")`); never guess ends.
-- Separate WHERE (sites) from WHAT (spec dataclasses with documented defaults).
-- Validate interfaces as a set (`Joinery.build`): end reuse, collisions, loop closure.
-- Library code places parts with joints and anchors only: no `translate` / `tf=`.
-- Every dimension is cited (`standards.py`) or listed under `Estimated:`.
-- Checks go in `__checks__`; errors name the joint, the part and the fix.
-
-## Dependencies
-
-### Upstream
-
-- cadbuildr-foundation
-
-### Downstream
-
-- (none)
-
-## Quickstart
+## Install
 
 ```bash
 pip install cadbuildr-woodworking
+pip install "cadbuildr-woodworking[stdlib]"   # vendor cabinet systems and real fasteners
 ```
+
+`cadbuildr-foundation` 0.4 is installed with the package.
+The `stdlib` extra adds `cadbuildr-stdlib`. Without it, cabinets and kitchens
+use the generic hardware systems and skip the vendor ones.
+
+## Example
 
 ```python
 from cadbuildr.foundation import show
@@ -48,9 +26,9 @@ print(edge_banding_bom(rows), hardware_bom(cab))
 show(cab)
 ```
 
-## Catalogue
+## What's included
 
-| Group | Items | Standard / datasheet |
+| Family | Import from `cadbuildr.woodworking` | Main items |
 |---|---|---|
 | Stock | `Beam`, `Board`, `Lumber`, `Panel` (3–25 mm, 16/18/19 mm, US ply actuals; ply, MDF, melamine), `Dowel` | ALSC PS 20, EN 336 |
 | Joinery | `Joinery` with mortise & tenon, dado, box corner, miter, **dovetail**, **butt** (confirmat / Minifix / pocket) | — |
@@ -214,6 +192,22 @@ desk = FittedRun([FittedUnit("tall", 600), FittedUnit("drawers", 450),
 Frame: the run starts at x = 0 along +X, its wall is y = 0 with the room at
 +Y, z = 0 the floor; `FittedRun.place_on(start, direction)` gives the
 `ground` arguments for any wall. `examples/desk_wall.py` is a full desk wall.
+
+## Learn more
+
+- API reference for agents: [`SKILL.md`](SKILL.md)
+- Guides:
+  - [Joinery](docs/joinery.md): the `Joinery` builder and the one-liner joints
+  - [Cabinetry](docs/cabinetry.md): carcasses, doors, drawers and furniture
+  - [Hardware systems](docs/hardware-systems.md): the hinge and runner data cabinets are drilled from
+  - [Kitchens](docs/kitchens.md): planning a kitchen run, its checks and outputs
+  - [Cut lists](docs/cut-lists.md): boards, sheets, edge banding and hardware
+  - [Library ribbon](docs/library-manifest.md): the Woodworking ribbon, grouped by section
+- Examples:
+  - [`examples/adirondack_chair.py`](examples/adirondack_chair.py): a slat chair with screwed boards
+  - [`examples/kitchen_base_cabinet.py`](examples/kitchen_base_cabinet.py): an EU 800 mm base cabinet with its cut list
+  - [`examples/kitchen_l_shape.py`](examples/kitchen_l_shape.py): an L-shaped kitchen with fit checks, cut list and BOM
+  - [`examples/round_table.py`](examples/round_table.py): a round oak table on a mortise-and-tenon frame
 
 ## Planned
 
