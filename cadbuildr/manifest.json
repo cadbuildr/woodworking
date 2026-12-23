@@ -1,8 +1,8 @@
 {
   "version": 1,
   "project": "cadbuildr/woodworking",
-  "commit": "dc8fb8c8557061eaf2bfda50ae39603c65c8cd1d",
-  "builtAt": "2026-12-19T18:08:32Z",
+  "commit": "b791ab528810e0e8bc7f2a82777750655f284c2b",
+  "builtAt": "2026-12-23T23:14:30Z",
   "foundation": "0.4.2",
   "renderer": "d41db9e1cc78",
   "default": "base-cabinet",
@@ -56,7 +56,7 @@
       "params": {},
       "kernel": "ironstream",
       "kernelVersion": "0.1.0",
-      "meshCacheKey": "v2:e55d0d50143a33edb93501ef595d232f2f000cc04f2012d4ab2734a66b847214",
+      "meshCacheKey": "v2:6fa214cc399de245918dd963bf376e0c845caa8219de6d36b41c8312f9d813e2",
       "parts": 28,
       "triangles": 656,
       "artifacts": {
@@ -74,7 +74,7 @@
         "dag": {
           "url": "bed-frame/dag.json",
           "bytes": 242904,
-          "sha256": "1d76d4d92e936635d1c8629986eaefc3bc7cdd9648080c1ece28810a896e81b5"
+          "sha256": "8bb153e4fe1817efd7e4fe8f8aca593d543a4b3b9a60bce7d8a445d4054ef4bf"
         },
         "thumbnail": {
           "url": "bed-frame/thumbnail.png",
@@ -98,7 +98,7 @@
       "params": {},
       "kernel": "ironstream",
       "kernelVersion": "0.1.0",
-      "meshCacheKey": "v2:d32c12a0977ab0c047201e79b04d961aa83fd866b36701ebda59a0a9cd345372",
+      "meshCacheKey": "v2:1db5e9837adb9b5bb78e34929ebea9b93f163dcbf6bd0b376c178057ed12db90",
       "parts": 6,
       "triangles": 200,
       "artifacts": {
@@ -116,7 +116,7 @@
         "dag": {
           "url": "bookshelf/dag.json",
           "bytes": 67795,
-          "sha256": "8a740d7afd4618c60e33c9e974cca5fb1a72d63f625bbe836f801645db306656"
+          "sha256": "bd401c3d8c82bbf14dfbf489b9a55b3552cad1d0cbf5d61ab6555a2b311e4f47"
         },
         "thumbnail": {
           "url": "bookshelf/thumbnail.png",
@@ -812,7 +812,7 @@
       "params": {},
       "kernel": "ironstream",
       "kernelVersion": "0.1.0",
-      "meshCacheKey": "v2:3ec4b3ad54927dc2873963fe0fda82e467162a66c60be0663a5eff3d93a5333e",
+      "meshCacheKey": "v2:17c43992fa3e0542f6814bd7216d2dc444069fcf030396374c5c332f6b2d0df0",
       "parts": 9,
       "triangles": 364,
       "artifacts": {
@@ -830,7 +830,7 @@
         "dag": {
           "url": "table-frame/dag.json",
           "bytes": 113746,
-          "sha256": "d669346d8f18ecf9e1bda5e966cf4c5725620d3060c0055542e465bb973e46eb"
+          "sha256": "e75350eb74c8a8b5615502d0308ce4d7a3335cb44c66ba5977f15fbdf3573e07"
         },
         "thumbnail": {
           "url": "table-frame/thumbnail.png",
