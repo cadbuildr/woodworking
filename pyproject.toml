@@ -26,8 +26,11 @@ dev = [
     "cadbuildr-stdlib>=0.6.1,<0.8.0",
 ]
 
+# What the Hub workspace installs in the browser. The examples need stdlib
+# (adirondack_chair.py: wood screws); the library itself runs without it.
 [tool.cadbuildr.dependencies]
 cadbuildr-foundation = "^0.4.0"
+cadbuildr-stdlib = ">=0.6.1,<0.8.0"
 
 # The demo site: github-io/ is built and its files are pushed to the gh-pages
 # branch (github-io/README.md), which the CADbuildr site host publishes at
