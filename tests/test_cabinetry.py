@@ -689,7 +689,7 @@ def test_readme_quickstart_runs(capsys):
     from pathlib import Path
 
     readme = (Path(__file__).resolve().parents[1] / "README.md").read_text()
-    section = readme.split("## Quickstart", 1)[1].split("## Catalogue", 1)[0]
+    section = readme.split("## Example", 1)[1].split("## What's included", 1)[0]
     code = re.search(r"```python\n(.*?)```", section, re.S).group(1)
     code = "\n".join(l for l in code.splitlines() if not l.startswith("show("))
     exec(compile(code, "README quickstart", "exec"), {})

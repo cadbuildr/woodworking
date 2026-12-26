@@ -4,6 +4,13 @@ All notable changes to `cadbuildr-woodworking` are listed here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Optional extra `stdlib` (`cadbuildr-stdlib`): vendor catalogs and real
+  fasteners. Without it the kitchen and cabinet code skips vendor systems.
+- Guide pages in `docs/` and the MIT licence file.
+
 ## [0.6.0] - 2026-12-19
 
 ### Added
@@ -18,19 +25,46 @@ versions follow [Semantic Versioning](https://semver.org/).
 - `report`: `checks_html` / `checks_markdown` for any `fit_checks()` list.
 - Examples: `desk_wall.py`, `kitchen_l_shape.py`, `kitchen_base_cabinet.py`,
   `round_table.py`.
+- `Carcass` parameters: `hinge_system` (default `"generic"`), `runner_system`
+  (default: the generic runner for `slide`), `fixed_shelf`,
+  `doors_above_shelf`, `blind`, `blind_side` and `drilling_distance`
+  (default 5 mm).
 
 ### Changed
 - Requires `cadbuildr-foundation>=0.4,<0.5`.
+- `BallBearingSlide` and `UndermountSlide` accept any length from 200 to
+  900 mm, not only a fixed list of standard lengths. An out-of-range length
+  raises `HardwareError` with the text `Slide length 950: 200…900 mm`
+  (undermount: `Undermount length 950: 200…900 mm`).
+- `Carcass` takes the slab-door hinge count from its hinge system instead of
+  the door's built-in default.
+- `Carcass` no longer uses `door_size`, `hinge_overlay` or `plate_setback`.
+  They are still exported.
+- `hardware_bom` counts a part placed for a vendor SKU under that SKU's part
+  number.
 
-## [0.4.0] - unreleased
+### Migration
+- To get the numbers a cabinet uses, read its hinge system
+  (`cadbuildr.woodworking.systems.hinge_system`) instead of `door_size`,
+  `hinge_overlay` or `plate_setback`.
+- Code that matched the old slide-length error text must match the new one.
+- Pass `runner_system=` to pick a vendor drawer runner. `slide=` still selects
+  the generic runner.
+
+## [0.4.1] - 2026-12-14
+
+### Changed
+- Works with `cadbuildr-foundation` 0.4: the pin is now `>=0.3.0,<0.5.0`,
+  so installing it no longer downgrades Foundation.
+
+## [0.4.0] - 2026-11-28
 
 ### Added
-- Nov-27 refactor: library manifest for
-  every joint, stock catalog (`Lumber`, `Panel`, `Dowel`, `Board`), the
-  `Joinery` builder with sites and specs, dados, `pocket_screw`,
-  `screwed_overlap`, projects (`TableFrame`, `Bookshelf`, `PictureFrame`,
-  `FingerJointBox`) and cut lists (`cut_list`, `format_cut_list`,
-  `optimize_lengths`).
+- A library manifest covering every joint, a stock catalog (`Lumber`,
+  `Panel`, `Dowel`, `Board`), the `Joinery` builder with sites and specs,
+  dados, `pocket_screw`, `screwed_overlap`, projects (`TableFrame`,
+  `Bookshelf`, `PictureFrame`, `FingerJointBox`) and cut lists (`cut_list`,
+  `format_cut_list`, `optimize_lengths`).
 - `SKILL.md` with the library API for agents.
 - Cabinetry on the 32 mm system: `Carcass`, `BaseCabinet`, `WallCabinet`,
   `TallCabinet`, `Bookcase` (line boring, back in a groove or rabbet, toe

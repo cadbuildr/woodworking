@@ -3,6 +3,7 @@ name = "cadbuildr-woodworking"
 version = "0.6.0"
 description = "Woodworking on CADbuildr foundation: joinery, 32 mm cabinets bored for vendor hinge and runner systems, kitchens, fitted desk and storage runs, cut lists"
 readme = "README.md"
+license = "MIT"
 # Published wheel must install everywhere the platform runs Python:
 # the cloud sandbox venv is Debian bookworm 3.11, Pyodide is 3.12+ —
 # match foundation's floor.
@@ -17,6 +18,10 @@ dependencies = [
 # Library discovery (cadbuildr.foundation.library): id = import root.
 [project.entry-points."cadbuildr.libraries"]
 woodworking = "cadbuildr.woodworking"
+
+[project.optional-dependencies]
+# Vendor cabinet systems (stdlib catalogs) and real fasteners; skipped when absent.
+stdlib = ["cadbuildr-stdlib>=0.6.1,<0.8.0"]
 
 [dependency-groups]
 dev = [
