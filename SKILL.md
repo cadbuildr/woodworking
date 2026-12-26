@@ -242,7 +242,7 @@ Sizing helpers: `hinge_overlay(overlay, C=5, plate=0)` (FA = C + 11 / 1.5 / −7
 `slide_clearance("ball-bearing", opening, side_t)` (opening − 25.4) or
 `"undermount"` (inside = opening − 42). `Carcass` does not call
 `door_size`, `hinge_overlay` or `plate_setback` any more: it reads its hinge
-and runner systems (see Hardware systems below). Data and sources:
+and runner systems (see vendor hardware below). Data and sources:
 `cadbuildr.woodworking.standards`.
 
 Carcass frame: +X front, +Y right, +Z up, left side grounded. Parts by role:
@@ -268,7 +268,7 @@ Errors: `CarcassError`, `DoorError`, `HardwareError`, `FurnitureError`
 (bad sizes / options), `JointCollisionError` (two joints on the same wood),
 `ClosureError` (a hinge arm that misses its plate, rails that do not meet).
 
-## Kitchens
+## Kitchens, fitted runs and vendor hardware
 
 ```python
 from cadbuildr.woodworking.kitchen import Kitchen, Room, Unit, WallUnit
@@ -282,43 +282,33 @@ k = Kitchen(
 k.fit_checks(); k.cut_list(); k.bom()
 ```
 
-- `Room(wall_a, wall_b, ceiling=2500, windows_a=(), windows_b=(), services=())`:
+- L-shaped: run A starts in the corner with `Unit("blind-corner", w)`.
+  Straight (galley / kitchenette): leave out `run_b`, no blind corner:
+  `Kitchen(Room(wall_a=2400), [Unit("sink", 600), Unit("drawers", 600)])`.
+- Unit kinds: `base`, `drawers`, `sink`, `hob`, `dishwasher`, `fridge`,
+  `blind-corner`.
+- `Room(wall_a, wall_b=0, ceiling=2500, windows_a=(), windows_b=(), services=())`:
   wall lengths in mm from the corner; `Opening(start, width, sill, height)`
   and `Service(kind, wall, at)` describe windows and water / waste / power.
-- Run A must start with `Unit("blind-corner", w)`. Unit kinds: `base`,
-  `drawers`, `sink`, `hob`, `dishwasher`, `fridge`, `blind-corner`.
-- `wall_a` / `wall_b` take `WallUnit(start, width)` lists, not lengths.
-- `Kitchen(..., cabinets=..., hinges=..., runners=...)` takes system ids.
-  Vendor ids need the vendor catalog package installed; the Blum and IKEA
-  catalogs are not published yet.
-- `fit_checks()` returns issues; each carries a `fix`. Fix them before
-  showing a kitchen. `cut_list()` and `bom()` are the outputs.
-
-Hardware for a plain carcass works the same way: pass a hardware-system id
-to `Carcass(hinge_system=..., runner_system=...)`.
-
-### Kitchens, fitted runs and vendor hardware
-
-Kitchen → `cadbuildr.woodworking.kitchen.Kitchen(room, run_a, run_b, wall_a, wall_b,
-cabinets=..., hinges=..., runners=...)`, then `fit_checks()`, `cut_list()`, `bom()`.
-L-shaped: run A starts in the corner with `Unit("blind-corner", w)`. Straight
-(galley / kitchenette): `run_b=()`, no blind corner. Unit kinds: base,
-drawers, sink, hob, dishwasher, fridge.
+- `wall_a` / `wall_b` of `Kitchen` take `WallUnit(start, width)` lists, not
+  lengths.
 
 Desk / storage / media wall → `FittedRun([FittedUnit(kind, width), ...],
 upper_units=[UpperUnit(start, width, height, doors)], hinges=..., runners=...)`;
 kinds `tall`, `open`, `base`, `drawers`, `knee` (open space under the top).
 Put a carcass at each end of a knee space (`fitted.top_span`).
 
-Hardware: pass hardware-system ids (`blum-clip-top-blumotion-110`,
+Hardware: pass hardware-system ids to `Carcass(hinge_system=..., runner_system=...)`,
+`Kitchen(hinges=..., runners=...)` or `FittedRun(hinges=..., runners=...)`.
+The generic ids always work. Vendor ids (`blum-clip-top-blumotion-110`,
 `hettich-sensys-8645i-110`, `hafele-metalla-510-110`; runners
 `blum-tandem-560h`, `hettich-actro-5d-40`, `hafele-matrix-um-a30-sc`,
-`accuride-3832e`...) to `Carcass(hinge_system=..., runner_system=...)`,
-`Kitchen(hinges=..., runners=...)` or `FittedRun(hinges=..., runners=...)`;
-vendor ids need the vendor package imported. Swapping vendors = changing those
-ids; build one swapped variant in the project's tests. Fix fit-check errors
-before showing a design; each error carries a `fix`. Reports:
-`cadbuildr.woodworking.report.checks_html(checks, title, rules=...)`.
+`accuride-3832e`...) need that vendor's package installed and imported.
+Swapping vendors = changing those ids; build one swapped variant in the
+project's tests.
+
+`fit_checks()` returns issues, each with a `fix`: fix them before showing a
+design. Reports: `cadbuildr.woodworking.report.checks_html(checks, title, rules=...)`.
 
 ## Hierarchical assemblies: one subassembly per functional group
 

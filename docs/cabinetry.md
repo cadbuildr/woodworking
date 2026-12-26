@@ -25,7 +25,7 @@ The common ones: `kind` (`base`, `wall`, `tall`), `material`, `back`
 `none`), `doors`, `door_style`, `overlay`, `drawers`, `slide`,
 `drawer_joinery`, `hardware`.
 
-Added in 0.5.0:
+For hardware systems, corner units and appliance housings:
 
 | Parameter | Default | What it does |
 |---|---|---|

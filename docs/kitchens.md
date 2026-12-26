@@ -1,7 +1,7 @@
 # Kitchens
 
-`cadbuildr.woodworking.kitchen` plans an L-shaped kitchen from a room, with
-two runs of units, wall units, worktops with sink and hob cut-outs, plinths,
+`cadbuildr.woodworking.kitchen` plans an L-shaped or straight kitchen from a
+room, with one or two runs of units, wall units, worktops with sink and hob cut-outs, plinths,
 a corner filler and a blind panel. Carcasses are bored for the chosen
 hardware. `fit_checks()` checks the result, and `cut_list()` and `bom()`
 give the outputs.
@@ -17,9 +17,15 @@ k = Kitchen(
 k.fit_checks(); k.cut_list(); k.bom()
 ```
 
+A straight kitchen has one run and no blind corner:
+
+```python
+galley = Kitchen(Room(wall_a=2400), [Unit("sink", 600), Unit("drawers", 600)])
+```
+
 ## The room
 
-`Room(wall_a, wall_b, ceiling=2500, windows_a=(), windows_b=(), services=())`
+`Room(wall_a, wall_b=0, ceiling=2500, windows_a=(), windows_b=(), services=())`
 takes wall lengths in mm from the corner.
 
 - `Opening(start, width, sill, height)`: a window or door, `start` measured
@@ -29,15 +35,17 @@ takes wall lengths in mm from the corner.
 
 ## The runs
 
-- `run_a` starts in the corner and must begin with `Unit("blind-corner", w)`.
-- `run_b` follows the corner filler.
+- In an L-shaped kitchen, `run_a` starts in the corner and must begin with
+  `Unit("blind-corner", w)`, and `run_b` follows the corner filler.
+- In a straight kitchen, `run_a` starts at the left end of wall A and `run_b`
+  is left out.
 - A `Unit(kind, width, doors=1, drawers=3, tall_height=None, appliance=None, label="")`
   is one floor unit. Kinds: `base`, `drawers`, `sink`, `hob` (drawers under a
   hob), `dishwasher` (an integrated appliance with no carcass), `fridge` (a
   tall housing with an integrated fridge), `blind-corner`.
 - `wall_a` and `wall_b` take `WallUnit(start, width, height=None, doors=1)` lists.
 
-`Kitchen(room, run_a, run_b, wall_a=(), wall_b=(), cabinets="eu-frameless",
+`Kitchen(room, run_a, run_b=(), wall_a=(), wall_b=(), cabinets="eu-frameless",
 hinges="generic", runners="generic-undermount", worktop=Worktop(), ...)`.
 `cabinets` is a cabinet system id, `hinges` and `runners` are hardware system
 ids (see [Hardware systems](hardware-systems.md)).

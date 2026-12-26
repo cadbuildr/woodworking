@@ -4,6 +4,13 @@ All notable changes to `cadbuildr-woodworking` are listed here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Optional extra `stdlib` (`cadbuildr-stdlib`): vendor catalogs and real
+  fasteners. Without it the kitchen and cabinet code skips vendor systems.
+- Guide pages in `docs/` and the MIT licence file.
+
 ## [0.6.0] - 2026-12-19
 
 ### Added
@@ -18,53 +25,29 @@ versions follow [Semantic Versioning](https://semver.org/).
 - `report`: `checks_html` / `checks_markdown` for any `fit_checks()` list.
 - Examples: `desk_wall.py`, `kitchen_l_shape.py`, `kitchen_base_cabinet.py`,
   `round_table.py`.
+- `Carcass` parameters: `hinge_system` (default `"generic"`), `runner_system`
+  (default: the generic runner for `slide`), `fixed_shelf`,
+  `doors_above_shelf`, `blind`, `blind_side` and `drilling_distance`
+  (default 5 mm).
 
 ### Changed
 - Requires `cadbuildr-foundation>=0.4,<0.5`.
-
-## [0.5.1] - 2026-12-16
-
-### Changed
-- Requires `cadbuildr-foundation>=0.4.0,<0.5.0` (0.3 is no longer supported).
-- The package description now matches the README's first sentence.
-
-## [0.5.0] - 2026-12-14
-
-### Added
-- Kitchens: `cadbuildr.woodworking.kitchen` plans a kitchen run from a wall
-  layout (`plan`), builds base, wall and tall cabinets on a cabinet system
-  (`cabinets`), places appliance niches (`appliances`), checks clearances and
-  worktop joints (`checks`) and writes the cut list and hardware BOM
-  (`outputs`). Size grids and clearances are cited in `kitchen.standards`.
-- Cabinet systems (`systems`): vendor packages (Blum, IKEA METOD) register
-  their carcass and hardware systems through the stdlib catalog entry points.
-- Examples: `kitchen_base_cabinet.py`, `kitchen_l_shape.py`, `round_table.py`.
-- Optional extra `stdlib` (`cadbuildr-stdlib`): vendor catalogs and real
-  fasteners. Without it the kitchen and cabinet code skips vendor systems.
-
-### Changed
-- Works with `cadbuildr-foundation` 0.4 (`>=0.3.0,<0.5.0`); installing it no
-  longer downgrades Foundation.
 - `BallBearingSlide` and `UndermountSlide` accept any length from 200 to
-  900 mm. They used to accept only a fixed list of standard lengths. An
-  out-of-range length now raises `HardwareError` with the text
-  `Slide length 950: 200…900 mm` (undermount: `Undermount length 950: 200…900 mm`).
+  900 mm, not only a fixed list of standard lengths. An out-of-range length
+  raises `HardwareError` with the text `Slide length 950: 200…900 mm`
+  (undermount: `Undermount length 950: 200…900 mm`).
 - `Carcass` takes the slab-door hinge count from its hinge system instead of
   the door's built-in default.
-- `Carcass` has new parameters: `hinge_system` (default `"generic"`),
-  `runner_system` (default: the generic runner for `slide`), `fixed_shelf`,
-  `doors_above_shelf`, `blind`, `blind_side` and `drilling_distance` (default 5 mm).
 - `Carcass` no longer uses `door_size`, `hinge_overlay` or `plate_setback`.
   They are still exported.
 - `hardware_bom` counts a part placed for a vendor SKU under that SKU's part
   number.
 
 ### Migration
-- Code that imports `door_size`, `hinge_overlay` or `plate_setback` keeps
-  working. To get the same numbers for a cabinet, read its hinge system
-  (`cadbuildr.woodworking.systems.hinge_system`).
-- Slide lengths outside the old lists now pass. Code that matched the old
-  error text must match the new one.
+- To get the numbers a cabinet uses, read its hinge system
+  (`cadbuildr.woodworking.systems.hinge_system`) instead of `door_size`,
+  `hinge_overlay` or `plate_setback`.
+- Code that matched the old slide-length error text must match the new one.
 - Pass `runner_system=` to pick a vendor drawer runner. `slide=` still selects
   the generic runner.
 
