@@ -1,0 +1,10 @@
+models:
+  l-shaped-kitchen:
+    title: L-shaped kitchen
+    file: examples/kitchen_l_shape.py
+  adirondack-chair:
+    title: Adirondack chair
+    file: examples/adirondack_chair.py
+  round-table:
+    title: Round table
+    file: examples/round_table.py
