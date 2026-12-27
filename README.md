@@ -37,6 +37,7 @@ show(cab)
 | Slides | `BallBearingSlide` (45.7 high, 12.7 per side, 250–700), `UndermountSlide` (opening − 42, 13 mm recess) | Accuride 3832E, Blum TANDEM 563H (compatible) |
 | Connectors | `ConfirmatScrew` 7×50, `MinifixHousing` Ø15 × 12.5 at B = 24, `MinifixBolt`, `ShelfPin` 5 mm | Häfele (compatible) |
 | Doors & drawers | `SlabDoor`, `ShakerDoor`, `DrawerFront`, `DrawerBox` (dovetail / dado), `FaceFrame` (pocket / mortise), `door_size` | — |
+| Timber framing | `Framework`, `Timber`, `Face`, `Peg`: members at any angle, tenons, housings, scarfs, curved braces, pegs, `cut_list()` | — |
 | Furniture | `Desk` (740 mm), `DiningTable` (600 mm per seat), `DiningChair` (450 seat), `BedFrame` (twin…king, EU 90–180 × 200) | EN 527-1, Neufert, mattress sizes |
 | Projects | `TableFrame`, `Bookshelf`, `PictureFrame`, `FingerJointBox` | — |
 | Cut list | `cut_list`, `optimize_lengths`, `nest_sheets` (2440 × 1220, grain), `edge_banding_bom`, `hardware_bom` | — |
@@ -140,6 +141,38 @@ vendor catalogs register their own (`cadbuildr-vendor-blum`,
 `cadbuildr-vendor-hettich`, `cadbuildr-vendor-hafele`,
 `cadbuildr-vendor-accuride`). Swapping the vendor of a design changes only the
 two system ids.
+
+## Timber framing
+
+`Framework` is for frames, trusses and chairs, where members meet at any angle
+or are sawn to a curve. Everything is drawn in the coordinates of the finished
+frame, so a joint is described once and cuts both members.
+
+```python
+from cadbuildr.foundation import show
+from cadbuildr.woodworking import Face, Framework
+
+fr = Framework()
+front = Face((0, 0, 0), (1, 0, 0), (0, 0, 1))        # u across, v up
+post = fr.timber("post", front, [(-90, 0), (90, 0), (90, 2400), (-90, 2400)], 180, along=(0, 1))
+beam = fr.timber("beam", front, [(90, 2000), (1500, 2000), (1500, 2200), (90, 2200)], 160)
+
+end = front.sub((90, 2100), (0, 1), (-1, 0))         # u up the shoulder, v into the post
+fr.tenon(beam, post, end, [(-70, 0), (70, 0), (70, 120), (-70, 120)], 45,
+         pegs=[(-35, 55), (35, 55)], span=(-90, 90), joint="beam tenon")
+
+show(fr.build(post))
+print(fr.cut_list())
+```
+
+- `Timber`: `grow`, `cut`, `bore`, `chamfer`, all in frame coordinates;
+  `ease=4` rounds the long edges and leaves the joints crisp.
+- `Framework.mate` records a joint whose cuts are made by hand, such as a housing.
+- `brace_outline` and `scarf_outlines` in `cadbuildr.woodworking.timber` draw
+  curved braces and keyed scarfs.
+- `Framework.pulled_apart` saws a joint out of the frame and spreads it open.
+- Each joint has its own mark, so a member only mates with its own neighbour,
+  and `build` checks every closed loop.
 
 ## Kitchens
 

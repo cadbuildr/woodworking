@@ -1,7 +1,7 @@
 [project]
 name = "cadbuildr-woodworking"
-version = "0.6.0"
-description = "Woodworking on CADbuildr foundation: joinery, 32 mm cabinets bored for vendor hinge and runner systems, kitchens, fitted desk and storage runs, cut lists"
+version = "0.7.0"
+description = "Woodworking on CADbuildr foundation: joinery, timber frames, 32 mm cabinets bored for vendor hinge and runner systems, kitchens, fitted desk and storage runs, cut lists"
 readme = "README.md"
 license = "MIT"
 # Published wheel must install everywhere the platform runs Python:

@@ -35,6 +35,9 @@ Library content (all in the ``cadbuildr.library-manifest``):
   ``BedFrame`` (standard mattress sizes);
 - fitted runs (:mod:`fitted`): ``FittedRun`` (a desk / storage / media wall
   of carcasses with a continuous top), ``FittedUnit``, ``UpperUnit``;
+- timber framing and curved work (:mod:`timber`): ``Framework``, ``Timber``,
+  ``Face``: members drawn as outlines at any angle, joints that cut both
+  members and mate them, draw-bored pegs, scarfs, curved braces, cut list;
 - hardware systems (:mod:`systems`): the hinge and runner data a carcass is
   bored for, registered by vendor catalogs; kitchens (:mod:`kitchen`):
   ``Kitchen`` (L-shaped or straight) with fit checks, cut list and BOM;
@@ -131,6 +134,16 @@ from .furniture import (
     TallCabinet,
     WallCabinet,
 )
+from .timber import (
+    Face,
+    Framework,
+    JointSeat,
+    JointShoulder,
+    Peg,
+    PegHole,
+    PegShank,
+    Timber,
+)
 from . import standards
 from .joints import (
     box_joint,
@@ -211,6 +224,15 @@ __all__ = [
     "slide_clearance",
     "standards",
     "system32_rows",
+    # timber framing
+    "Face",
+    "Framework",
+    "JointSeat",
+    "JointShoulder",
+    "Peg",
+    "PegHole",
+    "PegShank",
+    "Timber",
     # cut list / stock optimisation
     "BandingLine",
     "Placement",

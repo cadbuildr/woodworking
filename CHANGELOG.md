@@ -4,9 +4,13 @@ All notable changes to `cadbuildr-woodworking` are listed here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.7.0] - 2026-12-27
 
 ### Added
+- Timber framing (`timber`): `Framework`, `Timber`, `Face`, `Peg`. Members are
+  outlines at any angle, straight or curved; `tenon` cuts both members, bores
+  the pegs and mates them; helpers for curved braces, keyed scarfs, softened
+  edges, stopped chamfers and pulled-apart joint samples; `cut_list`.
 - Optional extra `stdlib` (`cadbuildr-stdlib`): vendor catalogs and real
   fasteners. Without it the kitchen and cabinet code skips vendor systems.
 - Guide pages in `docs/` and the MIT licence file.

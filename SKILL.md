@@ -130,6 +130,23 @@ case = J.build(ground=left)
 side face as wide as the shelf's `thickness`. Both sides stand the same
 way up whichever shelf end you use.
 
+## Timber frames, trusses and curved furniture
+
+`Beam` and `Joinery` are for square sticks at right angles. For rafters,
+braces, raked legs or curved parts use `Framework` (`cadbuildr.woodworking.timber`):
+
+1. Draw each member with `fr.timber(label, face, outline, width)` in the
+   coordinates of the finished frame. An outline point may carry a third value,
+   the bulge of the arc to the next point; `bow(p, q, target, bulge)` signs it.
+2. Cut each joint once: `fr.tenon(male, female, face, outline, thickness,
+   pegs=..., span=...)`. On `face`, `v = 0` is the shoulder and `v > 0` goes into
+   the female member. Never cut a tenon and its mortise separately.
+3. For a housing or notch, call `female.cut(...)` and then `fr.mate(...)`.
+4. Pass `ease=radius` to round a member's long edges; its joints stay crisp.
+5. `fr.build(ground_member)` places everything and checks the loops.
+
+Pegs that share a post must sit at different heights or be `blind`.
+
 ## Placement rules (the validators WILL catch you)
 
 - **One placement per component.** A component is positioned by at most
