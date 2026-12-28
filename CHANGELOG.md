@@ -4,6 +4,13 @@ All notable changes to `cadbuildr-woodworking` are listed here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- Example `adirondack_chair.py`: flat arms on their own rails, front legs
+  clear of the seat slats, the seat centred and every screw held by two
+  boards; a front apron, and the chair faces the front view.
+
 ## [0.7.0] - 2026-12-27
 
 ### Added
