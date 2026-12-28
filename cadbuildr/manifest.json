@@ -1,8 +1,8 @@
 {
   "version": 1,
   "project": "cadbuildr/woodworking",
-  "commit": "1fd2930d5192fdf443ed492d4ad7124d01af8eeb",
-  "builtAt": "2026-12-27T21:53:17Z",
+  "commit": "da2f4d776b64c20db2239cd9291effcfc28d9343",
+  "builtAt": "2026-12-28T15:32:32Z",
   "foundation": "0.4.4",
   "renderer": "d41db9e1cc78",
   "default": "base-cabinet",
@@ -98,7 +98,7 @@
       "params": {},
       "kernel": "ironstream",
       "kernelVersion": "0.1.0",
-      "meshCacheKey": "v2:e4736b80139962791bf5061eb305c1e55f83e3f307bac102f159a347891e14f6",
+      "meshCacheKey": "v2:ce0f01ab73e26ae3f909f7ac74b93083f04efc165f52c44244a02a8e605e4c2f",
       "parts": 6,
       "triangles": 200,
       "artifacts": {
@@ -116,7 +116,7 @@
         "dag": {
           "url": "bookshelf/dag.json",
           "bytes": 67795,
-          "sha256": "4f8473545f08afcbf5dce449e538bbf3b838bdab7fe22d504f2cf0e85a5304f9"
+          "sha256": "ce3464588daa8a4f376a797f9d11c7fb516cd463bfd0842346e6872f3e3d7863"
         },
         "thumbnail": {
           "url": "bookshelf/thumbnail.png",
@@ -812,7 +812,7 @@
       "params": {},
       "kernel": "ironstream",
       "kernelVersion": "0.1.0",
-      "meshCacheKey": "v2:83d36618f66c82c9c3e1e8b796459f4732c5dc0c1bebfd0d34a37b2fe379a5dd",
+      "meshCacheKey": "v2:596c6a519c0d02dbf1a148e4dd9ec6e7aa35dc901a5aa1cc1cc54c3b0f255025",
       "parts": 9,
       "triangles": 364,
       "artifacts": {
@@ -830,7 +830,7 @@
         "dag": {
           "url": "table-frame/dag.json",
           "bytes": 113746,
-          "sha256": "622b778710b70045d7331fa010cd0d5b4f62eaffd020d351f97b7c931d98474e"
+          "sha256": "b9a3255054499e5e9ced3b4c1ba767065b8e7a234b9494f4ceaebb2f815b63dc"
         },
         "thumbnail": {
           "url": "table-frame/thumbnail.png",
