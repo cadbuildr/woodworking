@@ -1,23 +1,23 @@
-/* CADbuildr brand: gray logo #40494b, orange #e87724, martian red #9c340a */
+/* The CADbuildr look: black, white and greys. */
 :root {
   color-scheme: light;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
 
-  --cb-gray-logo: #40494b;
-  --cb-orange: #e87724;
-  --cb-martian-red: #9c340a;
+  --cb-gray-logo: #000000;
+  --cb-orange: #000000;
+  --cb-martian-red: #000000;
 
   /* JOINERY poster palette */
-  --paper: #fafaf7;
-  --paper-warm: #f2f0e9;
-  --paper-hover: #f0efe8;
-  --hairline: #d9d9d2;
-  --ink: #1a1a1a;
-  --ink-soft: #555;
-  --ink-faint: #666;
-  --wood: #8a6a45;
-  --code-bg: #14181b;
-  --code-text: #d7e3ea;
+  --paper: #ffffff;
+  --paper-warm: #f5f5f5;
+  --paper-hover: #ededed;
+  --hairline: #e4e4e4;
+  --ink: #000000;
+  --ink-soft: #666666;
+  --ink-faint: #666666;
+  --wood: #666666;
+  --code-bg: #111111;
+  --code-text: #f5f5f5;
 }
 
 * {
@@ -301,7 +301,7 @@ code {
   overflow: auto;
   padding: 12px 16px;
   border: 1px solid var(--cb-martian-red);
-  background: #fff5f0;
+  background: #f5f5f5;
   color: var(--cb-martian-red);
   font-size: 12px;
   line-height: 1.5;

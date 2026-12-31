@@ -77,7 +77,7 @@ function resolveWoodworkingWheelUrl(): string {
 }
 
 /** Viewer scene background: warm paper, matching the poster page. */
-const SCENE_BG = "#f2f0e9";
+const SCENE_BG = "#f5f5f5";
 
 /** Foundation / kernel STLs are Z-up; R3F is Y-up. */
 const MESH_SCENE_POSITION: [number, number, number] = [0, 0, 0];
